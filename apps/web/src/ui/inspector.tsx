@@ -79,13 +79,13 @@ function FileLink({ path }: { path: RepositoryPath }) {
 }
 
 interface ReferenceProps {
-  world: World;
   dependency: Dependency;
   /** Files at the other end that exist in the city. */
   ends: readonly RepositoryPath[];
 }
 
-function Reference({ world, dependency, ends }: ReferenceProps) {
+function Reference({ dependency, ends }: ReferenceProps) {
+  const openSource = useView((view) => view.openSource);
   return (
     <li className="py-1.5">
       {ends.length === 0 ? (
@@ -95,14 +95,15 @@ function Reference({ world, dependency, ends }: ReferenceProps) {
       )}
       <div className="flex items-center justify-between gap-2">
         <StatusMark status={dependency.status} />
-        <a
+        <button
+          type="button"
           className="text-xs text-muted hover:text-text hover:underline"
-          href={sourceUrl(world, dependency.from, dependency.line)}
-          target="_blank"
-          rel="noreferrer"
+          onClick={() => {
+            openSource(dependency.from, dependency.line);
+          }}
         >
           {messages.atLine(dependency.line)}
-        </a>
+        </button>
       </div>
     </li>
   );
@@ -124,7 +125,6 @@ function ReferenceList(props: {
           <Reference
             // References have no identity of their own, and this list is never reordered.
             key={index}
-            world={world}
             dependency={dependency}
             ends={endsOf(dependency).filter((path) => world.places.has(path))}
           />
@@ -153,6 +153,7 @@ export function Inspector({ world }: { world: World }) {
 
 function Details({ world, path }: { world: World; path: RepositoryPath }) {
   const select = useView((view) => view.select);
+  const openSource = useView((view) => view.openSource);
   const file = world.files.get(path);
 
   const { dependencies } = world;
@@ -201,14 +202,27 @@ function Details({ world, path }: { world: World; path: RepositoryPath }) {
       {file?.syntax?.hasErrors === true && (
         <p className="mb-3 text-alert">{messages.parseErrors}</p>
       )}
-      <a
-        className="mb-3 inline-block text-flow hover:underline"
-        href={sourceUrl(world, path)}
-        target="_blank"
-        rel="noreferrer"
-      >
-        {messages.openSource}
-      </a>
+      <div className="mb-3 flex gap-4">
+        {file && (
+          <button
+            type="button"
+            className="text-flow hover:underline"
+            onClick={() => {
+              openSource(path);
+            }}
+          >
+            {messages.readSource}
+          </button>
+        )}
+        <a
+          className="text-flow hover:underline"
+          href={sourceUrl(world, path)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {messages.openSource}
+        </a>
+      </div>
 
       {cycle.length > 0 && (
         <Section title={messages.shortestCycle} count={cycle.length}>
@@ -229,14 +243,15 @@ function Details({ world, path }: { world: World; path: RepositoryPath }) {
           <ul>
             {symbols.map((symbol) => (
               <li key={`${String(symbol.line)}:${symbol.name}`} className="flex gap-2 py-0.5">
-                <a
-                  className="min-w-0 flex-1 truncate font-mono text-xs leading-5 hover:underline"
-                  href={sourceUrl(world, path, symbol.line)}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 truncate text-left font-mono text-xs leading-5 hover:underline"
+                  onClick={() => {
+                    openSource(path, symbol.line);
+                  }}
                 >
                   {symbol.name}
-                </a>
+                </button>
                 <span className="text-xs text-muted">
                   {messages.lines(symbol.endLine - symbol.line + 1)}
                 </span>

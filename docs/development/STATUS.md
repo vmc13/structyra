@@ -16,9 +16,9 @@ Last updated: 2026-12-22
 - `@structyra/database`: one PostgreSQL table for analyses, migrations applied on start, and the job queue.
 - `apps/worker`: takes analyses from the queue and parses files in a restricted process (ADR 0010). It also holds the `pnpm analyze <url>` command.
 - `apps/api`: request an analysis, follow its status live, and download the snapshot. Requests are limited per client address.
-- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, four lenses, dependency cycles, and links to the source on GitHub.
+- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, four lenses, dependency cycles, and a source viewer that marks the lines of each dependency.
 
-Not built: 2D view, source viewer, OpenAPI document, deployment images. The address of an analysis can be shared, but it does not restore the selection or the lens yet.
+Not built: 2D view, OpenAPI document, deployment images. The address of an analysis can be shared, but it does not restore the selection or the lens yet.
 
 ## Decided by the owner on 2026-12-22
 
@@ -39,12 +39,12 @@ Not built: 2D view, source viewer, OpenAPI document, deployment images. The addr
 ## Next
 
 1. Remaining graph metrics: instability, reachability and paths.
-2. Source viewer.
-3. 2D view, and links that restore the selection and lens.
-4. Deployment with Docker Compose.
+2. 2D view, and links that restore the selection and lens.
+3. Deployment with Docker Compose.
 
 ## Known limitations
 
+- The source viewer opens code files only. Other files link to GitHub.
 - The PRD limit of two analyses at once per client is not enforced. There is a limit of ten requests per minute for each address, and the worker runs two analyses at once in total.
 - If the worker is killed, its temporary directory stays until a worker starts at least ten minutes later.
 - Stored analyses are never deleted.

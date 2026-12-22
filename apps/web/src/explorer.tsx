@@ -4,21 +4,25 @@ import { CityScene } from './scene/city-scene.js';
 import { useView } from './store.js';
 import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
+import { SourceViewer } from './ui/source-viewer.js';
 import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
 import type { World } from './world.js';
 
 export function Explorer({ world }: { world: World }) {
-  const select = useView((view) => view.select);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') select(undefined);
+      // The search inside the viewer closes first, then the viewer, then the selection.
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const { source, closeSource, select } = useView.getState();
+      if (source === undefined) select(undefined);
+      else closeSource();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [select]);
+  }, []);
 
   const { repository, commitSha, files, otherFiles, dependencies, coverage } = world.snapshot;
   const internal = dependencies.filter(({ status }) => status !== 'external');
@@ -51,6 +55,7 @@ export function Explorer({ world }: { world: World }) {
         {coverage.oversizedFiles > 0 && <p>{messages.oversizedFiles(coverage.oversizedFiles)}</p>}
       </LensPanel>
       <Inspector world={world} />
+      <SourceViewer world={world} />
     </div>
   );
 }

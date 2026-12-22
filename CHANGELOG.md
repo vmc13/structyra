@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 - Static analysis of Python: symbols, complexity and imports. Imports that depend on `sys.path` are marked as inferred (ADR 0008).
 - Import a public GitHub repository from the browser, at any branch, tag or commit, with live progress and clear errors. Commits analysed before open at once.
 - API, PostgreSQL database and job queue. `pnpm dev` starts all of them, and now needs Docker.
+- Source viewer: read any code file at the analysed commit, with the lines that use other modules marked. Symbols and dependencies open it at their line.
 - `pnpm analyze <url>` to analyse a public GitHub repository into a local snapshot.
 - First 3D city (`pnpm dev`): buildings, districts, camera, search, selection, dependency lines, a file inspector, and lenses for language, complexity and connections.
 - Buildings look like houses, blocks and towers according to their lines of code, and their lit windows show how many files use them.

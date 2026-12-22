@@ -28,7 +28,7 @@ To analyse without the database, run `pnpm analyze https://github.com/colinhacks
 - Static analysis of TypeScript, JavaScript and Python, without ever running the analysed code.
 - Dependencies labelled verified, inferred, ambiguous, unresolved or external, each with its source line.
 - A deterministic 3D city, plus an equivalent 2D view.
-- Source viewer, search, metrics, dependency graph and cycle detection.
+- Source viewer, search, metrics and cycle detection.
 
 Architecture simulation, challenges and a time machine follow later. See the [roadmap](docs/roadmap/ROADMAP.md).
 

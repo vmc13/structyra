@@ -56,11 +56,18 @@ export function relatedFiles(
   ]);
 }
 
+const encodePath = (path: string): string => path.split('/').map(encodeURIComponent).join('/');
+
+/** Where the browser reads the exact text that was analysed. Structyra keeps no source code. */
+export function rawUrl({ snapshot }: World, path: RepositoryPath): string {
+  const { owner, name } = snapshot.repository;
+  return `https://raw.githubusercontent.com/${owner}/${name}/${snapshot.commitSha}/${encodePath(path)}`;
+}
+
 export function sourceUrl({ snapshot }: World, path: string, line?: number): string {
   const { owner, name } = snapshot.repository;
-  const encoded = path.split('/').map(encodeURIComponent).join('/');
   const anchor = line === undefined ? '' : `#L${String(line)}`;
-  return `https://github.com/${owner}/${name}/blob/${snapshot.commitSha}/${encoded}${anchor}`;
+  return `https://github.com/${owner}/${name}/blob/${snapshot.commitSha}/${encodePath(path)}${anchor}`;
 }
 
 export function splitPath(path: string): { directory: string; name: string } {

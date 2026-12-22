@@ -103,6 +103,16 @@ export const messages = {
   nothing: 'Nothing',
   showMore: (count: number) => `Show more (${number.format(count)} left)`,
   openSource: 'Open on GitHub',
+  readSource: 'Read the code',
+  sourceOf: (name: string) => `Code of ${name}`,
+  closeSource: 'Close the code',
+  loadingSource: 'Loading the code from GitHub',
+  markedLines:
+    'Marked lines use other modules. A dashed mark is less certain. Point at a line for details.',
+  sourceProblems: {
+    missing: 'GitHub no longer has this file at the analysed commit.',
+    unreachable: 'GitHub did not answer. Check your connection and try again.',
+  },
   repositoryRoot: 'repository root',
   parseErrors: 'The parser had to skip part of this file, so some details may be missing.',
   notCode: 'This file is not code, so it was not analysed.',

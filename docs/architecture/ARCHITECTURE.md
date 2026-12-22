@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **approved** on 2026-12-22. Everything in the diagram exists for local use. Deployment, the source viewer and the OpenAPI document do not. See `../development/STATUS.md`.
+Status: **approved** on 2026-12-22. Everything in the diagram exists for local use. Deployment and the OpenAPI document do not. See `../development/STATUS.md`.
 
 A modular monolith with an independent worker. Pure engines sit in the middle and I/O stays at the edges.
 
@@ -79,17 +79,16 @@ File identity is its path. Symbol identity is path plus qualified name. The snap
 
 ## HTTP API
 
-| Method and path                     | Purpose                                                      |
-| ----------------------------------- | ------------------------------------------------------------ |
-| `POST /v1/analyses`                 | Request an analysis; returns the existing one on a cache hit |
-| `GET /v1/analyses/:id`              | Status                                                       |
-| `GET /v1/analyses/:id/events`       | Progress over SSE                                            |
-| `GET /v1/analyses/:id/snapshot`     | Snapshot document, immutable and cacheable                   |
-| `GET /v1/analyses/:id/source?path=` | Source of a file present in the snapshot, not built yet      |
-| `GET /health`                       | Health                                                       |
-| `GET /openapi.json`                 | Contract, not built yet                                      |
+| Method and path                 | Purpose                                                      |
+| ------------------------------- | ------------------------------------------------------------ |
+| `POST /v1/analyses`             | Request an analysis; returns the existing one on a cache hit |
+| `GET /v1/analyses/:id`          | Status                                                       |
+| `GET /v1/analyses/:id/events`   | Progress over SSE                                            |
+| `GET /v1/analyses/:id/snapshot` | Snapshot document, immutable and cacheable                   |
+| `GET /health`                   | Health                                                       |
+| `GET /openapi.json`             | Contract, not built yet                                      |
 
-Source code is not stored in the database. The API reads it from GitHub at the analysed SHA when the viewer asks. If the repository has disappeared, the city still works and the viewer says why the source is missing.
+Source code is not stored. The browser reads it from GitHub at the analysed SHA when the viewer opens (ADR 0011). If the repository has disappeared, the city still works and the viewer says why the source is missing.
 
 ## Persistence
 
@@ -112,7 +111,7 @@ Every repository is hostile input.
 | Resource exhaustion                    | Size check before and during fetch, file and depth limits, process memory cap, hard timeout, concurrency limit                                      |
 | Parser vulnerabilities                 | WebAssembly parser in a separate, restricted process (ADR 0010)                                                                                     |
 | Malicious `tsconfig` or `package.json` | Read as data through an in-memory host; `extends` outside the repository is ignored                                                                 |
-| Stored XSS                             | Paths and code rendered as text; strict Content Security Policy                                                                                     |
+| Stored XSS                             | Paths and code rendered as text; strict Content Security Policy in deployment                                                                       |
 | Leaked secrets in repositories         | File contents never logged or stored                                                                                                                |
 | Leftover data                          | Per-job directory removed in `finally`, plus a sweep on worker start                                                                                |
 | API abuse                              | Rate limiting and deduplication of identical requests                                                                                               |

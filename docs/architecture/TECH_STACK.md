@@ -10,7 +10,7 @@ Versions read from the npm registry on 2026-12-22. The main packages were instal
 | Language              | **TypeScript 6.0.3** (not 7, see below)                                                                   |
 | Web                   | React 19.2, Vite 8.4, React Router 8.5, Tailwind CSS 4.3, shadcn/ui, Radix UI 1.9                         |
 | State and data        | Zustand 5.1, TanStack Query 5, Zod 4.6                                                                    |
-| Motion and code       | Motion 15, Monaco 0.58 through `@monaco-editor/react` 4.7 (lazy, self-hosted)                             |
+| Motion and code       | Motion 15, CodeMirror 6 for source code (lazy, ADR 0011)                                                  |
 | 3D                    | three 0.188, React Three Fiber 9.8, Drei 10.7                                                             |
 | Graph                 | Graphology 0.26, Sigma 4.1, `@react-sigma/core` 6.0                                                       |
 | API                   | Fastify 5.12, `@fastify/swagger` 9.10, `fastify-type-provider-zod` 7.0, Pino 10                           |

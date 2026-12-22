@@ -77,9 +77,8 @@ it('shows the status and the source line of each dependency', () => {
   useView.setState({ selected: at('src/app.ts') });
   render(<Inspector world={world} />);
   expect(screen.getByText(messages.status.inferred)).toBeDefined();
-  expect(screen.getByText('line 3').getAttribute('href')).toBe(
-    `https://github.com/octo/demo/blob/${'a'.repeat(40)}/src/app.ts#L3`,
-  );
+  fireEvent.click(screen.getByText('line 3'));
+  expect(useView.getState().source).toEqual({ path: 'src/app.ts', line: 3 });
   fireEvent.click(screen.getByText('util.ts'));
   expect(useView.getState().selected).toBe('src/app/util.ts');
 });
