@@ -5,13 +5,6 @@ import { dirname, resolve } from 'node:path';
 import { GitError, parseGitHubUrl, resolveGitHubCommit } from '@structyra/git-integration';
 import { analyzeRepository } from './analyze-repository.js';
 
-const LIMITS = {
-  maxFetchedBytes: 500_000_000,
-  maxFileBytes: 1_000_000,
-  maxEntries: 100_000,
-  timeoutMs: 300_000,
-};
-
 async function main([url = '', output = 'apps/web/public/local/snapshot.json', ref]: string[]) {
   const repository = parseGitHubUrl(url);
   if (repository === undefined) {
@@ -20,10 +13,7 @@ async function main([url = '', output = 'apps/web/public/local/snapshot.json', r
   console.log(`Reading ${repository.owner}/${repository.name} from GitHub`);
   const started = performance.now();
   const commitSha = await resolveGitHubCommit(repository, ref, { timeoutMs: 30_000 });
-  const snapshot = await analyzeRepository(repository, commitSha, {
-    workDirectory: tmpdir(),
-    limits: LIMITS,
-  });
+  const snapshot = await analyzeRepository(repository, commitSha, { workDirectory: tmpdir() });
 
   const file = resolve(output);
   await mkdir(dirname(file), { recursive: true });

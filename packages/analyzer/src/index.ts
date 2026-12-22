@@ -12,15 +12,20 @@ import { createTypeScriptParsers } from './parse-typescript.js';
 import type { ModuleReference } from './parser.js';
 import { createPythonResolver } from './resolve-python.js';
 import { createModuleResolver } from './resolve-typescript.js';
+import { ANALYZER_VERSION } from './version.js';
 
-/** Raise this whenever the same source would produce a different analysis. */
-export const ANALYZER_VERSION = '3';
+export { ANALYZER_VERSION };
 
 const RESOLUTION_CONFIG = /(?:^|\/)(?:package\.json|[^/]*[jt]sconfig[^/]*\.json)$/;
 
+/** Whether a file appears as code. */
+export const isCode = (path: RepositoryPath): boolean => languageOf(path) !== undefined;
+
+/** Whether the content of this file influences the analysis. */
+export const needsContent = (path: RepositoryPath): boolean =>
+  isCode(path) || RESOLUTION_CONFIG.test(path);
+
 export interface RepositoryAnalyzer {
-  /** Whether the content of this file influences the analysis. */
-  needsContent(path: RepositoryPath): boolean;
   /** Pass `undefined` for a file that was too large to read. */
   add(path: RepositoryPath, bytes: Uint8Array | undefined): void;
   finish(): Analysis;
@@ -42,8 +47,6 @@ export async function createRepositoryAnalyzer(
   let oversizedFiles = 0;
 
   return {
-    needsContent: (path) => languageOf(path) !== undefined || RESOLUTION_CONFIG.test(path),
-
     add(path, bytes) {
       const language = languageOf(path);
       if (bytes === undefined) {

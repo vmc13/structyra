@@ -1,3 +1,4 @@
+import type { ErrorCode } from '@structyra/contracts';
 import { BLOCK_MAX_LINES, HOUSE_MAX_LINES } from '@structyra/city-engine';
 
 /** Every string shown to people, in one place so it can be translated later. */
@@ -5,7 +6,48 @@ const number = new Intl.NumberFormat('en');
 const plural = (count: number, one: string, many = `${one}s`): string =>
   `${number.format(count)} ${count === 1 ? one : many}`;
 
+const errors: Readonly<Record<ErrorCode | 'unreachable', string>> = {
+  'invalid-url':
+    'This is not the address of a GitHub repository. It should look like https://github.com/owner/name.',
+  'invalid-request': 'Something is missing in this request. Check the address and try again.',
+  'invalid-ref': 'This is not a valid name for a branch, tag or commit.',
+  'repository-not-found':
+    'GitHub has no public repository at this address. Check the spelling. Private repositories are not supported.',
+  'repository-moved': 'This repository has moved. Use its new address on GitHub.',
+  'ref-not-found': 'This repository has no such branch, tag or commit.',
+  'too-large': 'This repository is too large. The limit is 500 MB for one commit.',
+  'too-many-files':
+    'This repository has too many files. The limit is 100,000 files, with up to 20,000 of code.',
+  timeout: 'This took longer than allowed, so it was stopped. A smaller repository should work.',
+  cancelled: 'The analysis was interrupted. Try again.',
+  'git-failed': 'GitHub did not answer as expected. Wait a moment and try again.',
+  'analysis-failed': 'The analysis stopped because of an unexpected problem with this repository.',
+  'not-found': 'There is no analysis at this address.',
+  'not-ready': 'This city is not ready yet. Try again in a moment.',
+  'rate-limited': 'Too many requests in a short time. Wait a minute and try again.',
+  internal: 'Something went wrong on our side. Try again.',
+  unreachable: 'Structyra did not answer. Check that it is running, then try again.',
+};
+
 export const messages = {
+  tagline: 'Your code is a world. Explore it.',
+  importIntroduction:
+    'Paste the address of a public GitHub repository to see it as a city. Its code is read, never run.',
+  repositoryAddress: 'Repository address',
+  examples: 'Or try',
+  repositoryRef: 'Branch, tag or commit (optional)',
+  defaultBranch: 'Default branch',
+  buildCity: 'Build the city',
+  lookingUp: 'Looking for the repository',
+  openAnother: 'Open another repository',
+  tryAgain: 'Try again',
+  steps: {
+    queued: 'Waiting for a free place',
+    fetching: 'Downloading the code',
+    analysing: 'Reading the files and their dependencies',
+    ready: 'Building the city',
+  },
+  errors,
   loading: 'Opening the city',
   noSnapshotTitle: 'No city here yet',
   noSnapshotBody: 'Analyse a public GitHub repository from the project folder, then reload:',

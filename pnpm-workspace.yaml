@@ -2,8 +2,9 @@ packages:
   - apps/*
   - packages/*
 
-# Install scripts stay off. The grammar packages would build native bindings we do not use.
+# Install scripts stay off. These packages would only build optional native bindings.
 allowBuilds:
+  msgpackr-extract: false
   tree-sitter-javascript: false
   tree-sitter-python: false
   tree-sitter-typescript: false

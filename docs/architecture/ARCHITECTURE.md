@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **approved** on 2026-12-22. The Git reader, the TypeScript and JavaScript analyzer, the city engine and a first web app exist. The API, database, queue and isolated analysis process do not. See `../development/STATUS.md`.
+Status: **approved** on 2026-12-22. Everything in the diagram exists for local use. Deployment, the source viewer and the OpenAPI document do not. See `../development/STATUS.md`.
 
 A modular monolith with an independent worker. Pure engines sit in the middle and I/O stays at the edges.
 
@@ -25,7 +25,7 @@ flowchart LR
 | `analyzer`          | Parsing, symbols, resolution per language             | `core`                                      | 01         |
 | `graph-engine`      | Cycles, reachability, paths, centrality               | `core`                                      | 01         |
 | `git-integration`   | URL validation, commit resolution, object reading     | `core`                                      | 01         |
-| `database`          | Drizzle schema, migrations, queries                   | `core`, `contracts`                         | 01         |
+| `database`          | Drizzle schema, migrations, queries and the job queue | `core`, `contracts`                         | 01         |
 | `city-engine`       | Snapshot to city geometry                             | `core`                                      | 02         |
 | `simulation-engine` | Virtual operations, before/after                      | `core`, `graph-engine`                      | 04         |
 | `game-engine`       | Challenges and scoring                                | `core`, `graph-engine`, `simulation-engine` | 05         |
@@ -41,7 +41,7 @@ Shared tool configuration lives at the repository root. UI components live in `a
 5. The worker stores one compressed snapshot document and removes the temporary directory.
 6. The browser loads the snapshot, then computes the city. This runs on the main thread because 10,000 files take about 30 ms; move it to a Web Worker if that stops being true.
 
-Today `pnpm analyze` runs steps 3 to 5 in one process on the developer's computer and writes the snapshot to `apps/web/public/local/`, which Git ignores.
+`pnpm analyze` runs steps 3 and 4 without the database and writes the snapshot to `apps/web/public/local/`, which Git ignores. The web app shows it at `/local`.
 
 ## Core contract
 
@@ -85,14 +85,15 @@ File identity is its path. Symbol identity is path plus qualified name. The snap
 | `GET /v1/analyses/:id`              | Status                                                       |
 | `GET /v1/analyses/:id/events`       | Progress over SSE                                            |
 | `GET /v1/analyses/:id/snapshot`     | Snapshot document, immutable and cacheable                   |
-| `GET /v1/analyses/:id/source?path=` | Source of a file present in the snapshot                     |
-| `GET /openapi.json`, `GET /health`  | Contract and health                                          |
+| `GET /v1/analyses/:id/source?path=` | Source of a file present in the snapshot, not built yet      |
+| `GET /health`                       | Health                                                       |
+| `GET /openapi.json`                 | Contract, not built yet                                      |
 
 Source code is not stored in the database. The API reads it from GitHub at the analysed SHA when the viewer asks. If the repository has disappeared, the city still works and the viewer says why the source is missing.
 
 ## Persistence
 
-Three tables: `repositories`, `analyses` and `snapshots`. The snapshot is a compressed document because clients always need all of it. Normalise it when a real cross-snapshot query requires it, expected in Phase 06.
+One table, `analyses`, with one row for each repository, commit and analyzer version. The first plan had three tables, but the other two would only have repeated this key. BullMQ keeps its own tables in the `bullmq` schema. The snapshot column is a compressed document because clients always need all of it. Normalise it when a real cross-snapshot query requires it, expected in Phase 06.
 
 ## Determinism
 
@@ -109,7 +110,7 @@ Every repository is hostile input.
 | Hooks, submodules, Git config          | Bare repository, no checkout, no submodules, `core.hooksPath` set to an empty directory, system and global config ignored                           |
 | Path traversal and symlinks            | Repository paths never become filesystem paths; symlinks are recorded, not followed                                                                 |
 | Resource exhaustion                    | Size check before and during fetch, file and depth limits, process memory cap, hard timeout, concurrency limit                                      |
-| Parser vulnerabilities                 | WebAssembly parser in a separate, unprivileged process                                                                                              |
+| Parser vulnerabilities                 | WebAssembly parser in a separate, restricted process (ADR 0010)                                                                                     |
 | Malicious `tsconfig` or `package.json` | Read as data through an in-memory host; `extends` outside the repository is ignored                                                                 |
 | Stored XSS                             | Paths and code rendered as text; strict Content Security Policy                                                                                     |
 | Leaked secrets in repositories         | File contents never logged or stored                                                                                                                |

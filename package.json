@@ -10,11 +10,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "turbo run build --filter=@structyra/web^... --output-logs=errors-only && pnpm --filter @structyra/web dev",
+    "dev": "docker compose up --detach --wait && turbo run dev",
     "analyze": "turbo run build --filter=@structyra/worker --output-logs=errors-only && node apps/worker/dist/cli.js",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -6,7 +6,7 @@ export type LoadResult =
   | { readonly status: 'missing' }
   | { readonly status: 'invalid' };
 
-/** Opens the snapshot written by `pnpm analyze`. The API will replace this file. */
+/** Opens the snapshot written by `pnpm analyze`. */
 export async function loadSnapshot(): Promise<LoadResult> {
   const response = await fetch('/local/snapshot.json');
   // The development server answers unknown paths with the page itself.

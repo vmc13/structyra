@@ -21,6 +21,12 @@ export default {
       to: { pathNot: '^packages/(core|(graph|city|simulation|game)-engine)/' },
     },
     {
+      name: 'database-uses-only-core-and-contracts',
+      severity: 'error',
+      from: { path: '^packages/database/' },
+      to: { path: '^packages/', pathNot: '^packages/(database|core|contracts)/' },
+    },
+    {
       name: 'contracts-and-analyzer-use-only-core',
       severity: 'error',
       from: { path: '^packages/(contracts|analyzer)/' },
@@ -30,7 +36,7 @@ export default {
       name: 'web-stays-out-of-the-analysis',
       severity: 'error',
       from: { path: '^apps/web/' },
-      to: { path: '^(packages/(git-integration|analyzer)|apps/worker)/' },
+      to: { path: '^(packages/(git-integration|analyzer|database)|apps/(worker|api))/' },
     },
     {
       name: 'packages-do-not-import-apps',

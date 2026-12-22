@@ -1,20 +1,32 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './app.js';
 import { loadSnapshot } from './load-snapshot.js';
 import { messages } from './messages.js';
+import { AnalysisPage } from './pages/analysis-page.js';
+import { ImportPage } from './pages/import-page.js';
+import { LocalPage } from './pages/local-page.js';
 import './styles.css';
 
 const root = document.getElementById('root');
 if (root === null) throw new Error('Missing #root');
 
-const loading = loadSnapshot();
+// Three pages and full page loads between them do not need a router.
+const analysisId = /^\/a\/([\da-f-]{36})$/.exec(location.pathname)?.[1];
+const page =
+  analysisId !== undefined ? (
+    <AnalysisPage id={analysisId} />
+  ) : location.pathname === '/local' ? (
+    <LocalPage loading={loadSnapshot()} />
+  ) : (
+    <ImportPage />
+  );
+
 createRoot(root).render(
   <StrictMode>
     <Suspense
       fallback={<p className="grid h-full place-items-center text-muted">{messages.loading}</p>}
     >
-      <App loading={loading} />
+      {page}
     </Suspense>
   </StrictMode>,
 );

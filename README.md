@@ -4,19 +4,20 @@
 
 Structyra turns Git repositories into explorable 3D worlds where every building and line is traceable to a fact in the code.
 
-> **Status: early preview.** You can analyse a public TypeScript, JavaScript or Python repository on your computer and explore it as a 3D city. There is no server or import screen yet. See [STATUS](docs/development/STATUS.md) for exactly what exists.
+> **Status: early preview.** You can analyse a public TypeScript, JavaScript or Python repository and explore it as a 3D city, running everything on your own computer. There is no hosted version yet. See [STATUS](docs/development/STATUS.md) for exactly what exists.
 
 ## Try it
 
-Requires Node.js 24, pnpm 12 and Git.
+Requires Node.js 24, pnpm 12, Git and Docker, which runs the database.
 
 ```sh
 pnpm install
-pnpm analyze https://github.com/colinhacks/zod
 pnpm dev
 ```
 
-Then open http://localhost:5173. The analysis reads the repository without running, building or checking out its code. Run `pnpm analyze` with another address and reload to see a different city.
+Then open http://localhost:5173 and paste the address of a public GitHub repository. The analysis reads it without running, building or checking out its code.
+
+To analyse without the database, run `pnpm analyze https://github.com/colinhacks/zod` and `pnpm --filter @structyra/web dev`, then open http://localhost:5173/local.
 
 - Drag to rotate, right-drag to move, scroll to zoom.
 - Click a building, or search for a file, to see its metrics, symbols and dependencies.
@@ -24,7 +25,6 @@ Then open http://localhost:5173. The analysis reads the repository without runni
 
 ## What is planned for the first release
 
-- Import a public GitHub repository by URL.
 - Static analysis of TypeScript, JavaScript and Python, without ever running the analysed code.
 - Dependencies labelled verified, inferred, ambiguous, unresolved or external, each with its source line.
 - A deterministic 3D city, plus an equivalent 2D view.
@@ -37,6 +37,7 @@ Architecture simulation, challenges and a time machine follow later. See the [ro
 ```sh
 pnpm build
 pnpm test
+pnpm test:integration # with DATABASE_URL set, for example to the address in dev.env
 ```
 
 Other checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm check:boundaries`, `pnpm check:licenses`.

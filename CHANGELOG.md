@@ -12,6 +12,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 - `@structyra/git-integration` to read a GitHub commit safely, without a checkout.
 - Static analysis of TypeScript and JavaScript: symbols, complexity and dependencies, each with its resolution status and source line.
 - Static analysis of Python: symbols, complexity and imports. Imports that depend on `sys.path` are marked as inferred (ADR 0008).
+- Import a public GitHub repository from the browser, at any branch, tag or commit, with live progress and clear errors. Commits analysed before open at once.
+- API, PostgreSQL database and job queue. `pnpm dev` starts all of them, and now needs Docker.
 - `pnpm analyze <url>` to analyse a public GitHub repository into a local snapshot.
 - First 3D city (`pnpm dev`): buildings, districts, camera, search, selection, dependency lines, a file inspector, and lenses for language, complexity and connections.
 - Buildings look like houses, blocks and towers according to their lines of code, and their lit windows show how many files use them.
@@ -21,6 +23,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 
 ### Changed
 
+- The city made by `pnpm analyze` is now at `/local`.
+- Files are parsed in a separate process that cannot write files, start programs or see settings (ADR 0010).
 - The panel with the lenses and the legend can be collapsed, and stays that way after reloading.
 - The snapshot lists the files that are not code (schema version 2). Snapshots made before need a new `pnpm analyze`.
 - Plates try three widths and keep the most compact one, which reduces empty ground.

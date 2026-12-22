@@ -1,0 +1,18 @@
+# Database for local development. It only accepts connections from this computer.
+name: structyra
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: structyra
+      POSTGRES_PASSWORD: structyra
+    ports:
+      - '127.0.0.1:54329:5432'
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready --username structyra --host 127.0.0.1']
+      interval: 1s
+      retries: 60
+volumes:
+  database:

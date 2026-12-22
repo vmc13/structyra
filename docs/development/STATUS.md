@@ -13,10 +13,12 @@ Last updated: 2026-12-22
 - `@structyra/analyzer`: TypeScript, JavaScript and Python symbols, complexity and dependencies with resolution status, rule and line.
 - `@structyra/graph-engine`: dependency index and dependency cycles (ADR 0009). No paths or centrality yet.
 - `@structyra/city-engine`: deterministic city layout (ADR 0006).
-- `apps/worker`: a command line (`pnpm analyze <url>`). It is not a queue worker yet.
-- `apps/web` (`pnpm dev`): 3D city from a local snapshot, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, four lenses, dependency cycles, and links to the source on GitHub.
+- `@structyra/database`: one PostgreSQL table for analyses, migrations applied on start, and the job queue.
+- `apps/worker`: takes analyses from the queue and parses files in a restricted process (ADR 0010). It also holds the `pnpm analyze <url>` command.
+- `apps/api`: request an analysis, follow its status live, and download the snapshot. Requests are limited per client address.
+- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, four lenses, dependency cycles, and links to the source on GitHub.
 
-Not built: import from the browser, API, database, queue, isolated analysis process, 2D view, source viewer, share links.
+Not built: 2D view, source viewer, OpenAPI document, deployment images. The address of an analysis can be shared, but it does not restore the selection or the lens yet.
 
 ## Decided by the owner on 2026-12-22
 
@@ -37,10 +39,15 @@ Not built: import from the browser, API, database, queue, isolated analysis proc
 ## Next
 
 1. Remaining graph metrics: instability, reachability and paths.
-2. Database, queue, worker and API, then import from the browser.
+2. Source viewer.
+3. 2D view, and links that restore the selection and lens.
+4. Deployment with Docker Compose.
 
 ## Known limitations
 
+- The PRD limit of two analyses at once per client is not enforced. There is a limit of ten requests per minute for each address, and the worker runs two analyses at once in total.
+- If the worker is killed, its temporary directory stays until a worker starts at least ten minutes later.
+- Stored analyses are never deleted.
 - Cycles include imports written inside functions, and TypeScript imports used only for types without the `type` keyword (ADR 0009).
 - Python imports are resolved from file names alone. ADR 0008 lists the gaps.
 - Tree-sitter reports syntax errors in a few valid files (for example 4 of 528 in zod). The inspector warns about them. The cause has not been investigated.

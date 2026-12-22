@@ -1,6 +1,6 @@
 import { parseRepositoryPath, type Analysis, type RepositoryPath } from '@structyra/core';
 import { describe, expect, it } from 'vitest';
-import { createRepositoryAnalyzer } from './index.js';
+import { createRepositoryAnalyzer, needsContent } from './index.js';
 
 function toPath(raw: string): RepositoryPath {
   const path = parseRepositoryPath(raw);
@@ -11,7 +11,7 @@ function toPath(raw: string): RepositoryPath {
 async function analyze(files: Record<string, string>): Promise<Analysis> {
   const analyzer = await createRepositoryAnalyzer(Object.keys(files).map(toPath));
   for (const [path, source] of Object.entries(files)) {
-    if (analyzer.needsContent(toPath(path))) analyzer.add(toPath(path), Buffer.from(source));
+    if (needsContent(toPath(path))) analyzer.add(toPath(path), Buffer.from(source));
   }
   return analyzer.finish();
 }

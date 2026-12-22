@@ -1,5 +1,4 @@
-import { use, useEffect } from 'react';
-import type { LoadResult } from './load-snapshot.js';
+import { useEffect } from 'react';
 import { messages } from './messages.js';
 import { CityScene } from './scene/city-scene.js';
 import { useView } from './store.js';
@@ -9,23 +8,7 @@ import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
 import type { World } from './world.js';
 
-export function App({ loading }: { loading: Promise<LoadResult> }) {
-  const result = use(loading);
-  if (result.status === 'ready') return <Explorer world={result.world} />;
-  return (
-    <main className="mx-auto flex h-full max-w-xl flex-col justify-center gap-3 px-6">
-      <h1 className="text-2xl font-semibold">{messages.noSnapshotTitle}</h1>
-      <p className="text-muted">
-        {result.status === 'invalid' ? messages.invalidSnapshot : messages.noSnapshotBody}
-      </p>
-      <code className="rounded-xs bg-surface px-3 py-2 font-mono select-all">
-        {messages.noSnapshotCommand}
-      </code>
-    </main>
-  );
-}
-
-function Explorer({ world }: { world: World }) {
+export function Explorer({ world }: { world: World }) {
   const select = useView((view) => view.select);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -55,6 +38,9 @@ function Explorer({ world }: { world: World }) {
             <span className="font-mono text-xs">{commitSha.slice(0, 7)}</span>{' '}
             {messages.files(files.length)}
           </p>
+          <a href="/" className="text-flow hover:underline">
+            {messages.openAnother}
+          </a>
         </div>
         <Search files={[...world.places.keys()]} />
       </header>
