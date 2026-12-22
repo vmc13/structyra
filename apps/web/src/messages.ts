@@ -29,6 +29,9 @@ const errors: Readonly<Record<ErrorCode | 'unreachable', string>> = {
   unreachable: 'Structyra did not answer. Check that it is running, then try again.',
 };
 
+const LINES_RULE =
+  'Lines join the selected file to others: green to what it uses, white from what uses it. A dashed line is less certain.';
+
 export const messages = {
   tagline: 'Your code is a world. Explore it.',
   importIntroduction:
@@ -41,6 +44,9 @@ export const messages = {
   lookingUp: 'Looking for the repository',
   openAnother: 'Open another repository',
   tryAgain: 'Try again',
+  copyLink: 'Copy link',
+  linkCopied: 'Link copied',
+  linkNotCopied: 'Copy it from the address bar',
   steps: {
     queued: 'Waiting for a free place',
     fetching: 'Downloading the code',
@@ -53,7 +59,15 @@ export const messages = {
   noSnapshotBody: 'Analyse a public GitHub repository from the project folder, then reload:',
   noSnapshotCommand: 'pnpm analyze https://github.com/colinhacks/zod',
   invalidSnapshot: 'The snapshot was made by another version. Run the analysis again, then reload.',
-  noWebGl: 'This browser cannot draw the 3D city. Search and file details still work.',
+  noWebGl: 'This browser cannot draw the 3D city, so you see the map.',
+  switchTo: { city: 'See in 3D', map: 'See as a map' },
+  map: 'Map of the city',
+  mapKeys:
+    'Arrow keys move to the next file in that direction. Plus and minus zoom, and zero shows the whole city. Search finds any file by name.',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  selectedOnMap: (name: string, directory: string, value: string) =>
+    `${name}, ${directory === '' ? 'repository root' : directory}. ${value}`,
   search: 'Find a file',
   noResults: 'No file matches',
   close: 'Close details',
@@ -67,12 +81,14 @@ export const messages = {
   lens: 'Colour by',
   lenses: {
     language: 'Language',
+    lines: 'Lines of code',
     complexity: 'Complexity',
     coupling: 'Connections',
     cycles: 'Cycles',
   },
   lensHints: {
     language: 'Colour marks the languages Structyra parses.',
+    lines: 'Blank lines are left out, and so are comments in the languages Structyra parses.',
     complexity: 'Functions plus decision points in each file.',
     coupling: 'Repository files each file uses or is used by.',
     cycles:
@@ -86,15 +102,25 @@ export const messages = {
   shortestCycle: 'Shortest cycle',
   cycleExplanation: (count: number) =>
     `One of ${number.format(count)} files that all depend on each other. Starting here, each file uses the next:`,
-  encoding: [
-    'Height follows lines of code, on a square root scale. Width follows declared symbols, up to a limit.',
-    `Houses have up to ${number.format(HOUSE_MAX_LINES)} lines of code, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,
-    'The more files use a file, the more of its windows are lit.',
-    'Each tree is a file that is not code, such as documentation, images or settings.',
-    'Streets separate folders. They are wider near the repository root.',
-    'Hills and sky are only scenery.',
-  ],
-  encodingTitle: 'How to read the city',
+  encoding: {
+    city: [
+      'Height follows lines of code, on a square root scale. Width follows declared symbols, up to a limit.',
+      `Houses have up to ${number.format(HOUSE_MAX_LINES)} lines of code, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,
+      'The more files use a file, the more of its windows are lit.',
+      'Each tree is a file that is not code, such as documentation, images or settings.',
+      'Streets separate folders. They are wider near the repository root.',
+      LINES_RULE,
+      'Hills and sky are only scenery.',
+    ],
+    map: [
+      'Each square is a code file. It is wider when the file declares more symbols, up to a limit.',
+      'Each circle is a file that is not code, such as documentation, images or settings.',
+      'Streets separate folders. They are wider near the repository root, and deeper folders are lighter.',
+      'Every file is in the same place as in 3D. Colour by lines of code to compare heights.',
+      LINES_RULE,
+    ],
+  },
+  encodingTitle: { city: 'How to read the city', map: 'How to read the map' },
   linesOfCode: 'Lines of code',
   complexity: 'Complexity',
   usedBy: 'Used by',

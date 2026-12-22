@@ -9,10 +9,13 @@ import {
 
 /** Where a file stands: a building, or a tree when it is not code. */
 export interface Place {
+  readonly path: RepositoryPath;
   readonly x: number;
   readonly z: number;
   readonly elevation: number;
   readonly height: number;
+  /** Side of its square plot. */
+  readonly size: number;
 }
 
 /** Everything the interface needs to show one snapshot. */

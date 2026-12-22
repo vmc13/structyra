@@ -1,8 +1,9 @@
+import { BLOCK_MAX_LINES, HOUSE_MAX_LINES } from '@structyra/city-engine';
 import type { FileAnalysis } from '@structyra/core';
 import { messages } from './messages.js';
 import type { World } from './world.js';
 
-export type LensId = 'language' | 'complexity' | 'coupling' | 'cycles';
+export type LensId = 'language' | 'lines' | 'complexity' | 'coupling' | 'cycles';
 
 export interface LegendEntry {
   readonly label: string;
@@ -16,6 +17,8 @@ export interface Lens {
 }
 
 const NEUTRAL = '#5d6b6c';
+/** Files that are not code look the same in every lens. */
+export const TREE_COLOR = '#6f8a5c';
 
 // These three were validated for colour vision deficiency against the ground colour.
 const LANGUAGES: Readonly<Record<string, string>> = {
@@ -49,6 +52,7 @@ function rampLegend(limits: Limits): LegendEntry[] {
 const IN_CYCLE = '#ee7f63';
 const NOT_IN_CYCLE = '#33597a';
 
+const LINES: Limits = [HOUSE_MAX_LINES, 150, BLOCK_MAX_LINES, 1000];
 const COMPLEXITY: Limits = [10, 25, 60, 150];
 const COUPLING: Limits = [2, 5, 12, 30];
 const notParsed: LegendEntry = { label: messages.notParsed, color: NEUTRAL };
@@ -58,6 +62,11 @@ export const LENSES: Readonly<Record<LensId, Lens>> = {
     id: 'language',
     legend: [...Object.entries(LANGUAGES).map(([label, color]) => ({ label, color })), notParsed],
     colorOf: (file) => (file.syntax && LANGUAGES[file.language]) ?? NEUTRAL,
+  },
+  lines: {
+    id: 'lines',
+    legend: rampLegend(LINES),
+    colorOf: (file) => rampColor(file.codeLines, LINES),
   },
   complexity: {
     id: 'complexity',

@@ -57,7 +57,7 @@ export function AnalysisPage({ id }: { id: string }) {
     }
   };
 
-  if (world !== undefined) return <Explorer world={world} />;
+  if (world !== undefined) return <Explorer world={world} isShared />;
   const current = STEPS.findIndex((step) => step === analysis?.status);
   return (
     <Screen>

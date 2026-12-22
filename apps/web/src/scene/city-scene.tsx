@@ -1,7 +1,6 @@
 import { CameraControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
-import { messages } from '../messages.js';
 import { useView } from '../store.js';
 import type { World } from '../world.js';
 import { Buildings } from './buildings.js';
@@ -63,7 +62,7 @@ function Camera({ world }: { world: World }) {
   );
 }
 
-export function CityScene({ world }: { world: World }) {
+export default function CityScene({ world }: { world: World }) {
   const select = useView((view) => view.select);
   const labels = useRef<HTMLDivElement>(null);
   const { width, depth } = world.city;
@@ -76,7 +75,6 @@ export function CityScene({ world }: { world: World }) {
         shadows="percentage"
         dpr={[1, 2]}
         camera={{ fov: FIELD_OF_VIEW, near: 1, far: span * 16 }}
-        fallback={<p className="grid h-full place-items-center">{messages.noWebGl}</p>}
         onCreated={({ gl }) => {
           // Nothing moves after the city has risen, so shadows are drawn only until then.
           gl.shadowMap.autoUpdate = false;

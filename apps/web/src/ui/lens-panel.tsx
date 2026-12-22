@@ -7,6 +7,7 @@ const STORAGE_KEY = 'structyra.lens-panel';
 
 export function LensPanel({ children }: { children: ReactNode }) {
   const lens = useView((view) => view.lens);
+  const mode = useView((view) => view.mode);
   const setLens = useView((view) => view.setLens);
   const showWholeCity = useView((view) => view.showWholeCity);
   const [isOpen, setIsOpen] = useState(() => localStorage.getItem(STORAGE_KEY) !== 'closed');
@@ -60,9 +61,9 @@ export function LensPanel({ children }: { children: ReactNode }) {
 
         <div className="grid gap-1 border-t border-line pt-2 text-xs text-muted">
           <details>
-            <summary className="cursor-pointer text-text">{messages.encodingTitle}</summary>
+            <summary className="cursor-pointer text-text">{messages.encodingTitle[mode]}</summary>
             <ul className="mt-1 grid gap-1">
-              {messages.encoding.map((rule) => (
+              {messages.encoding[mode].map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}
             </ul>

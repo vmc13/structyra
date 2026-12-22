@@ -20,7 +20,7 @@ Versions read from the npm registry on 2026-12-22. The main packages were instal
 | Quality               | ESLint 10, typescript-eslint 8, Prettier 3, Husky 9, lint-staged 17, commitlint 21, dependency-cruiser 18 |
 | Tests                 | Vitest 5.1, React Testing Library 16, Playwright 1.66, Testcontainers 12                                  |
 
-ELK.js is added only if the 2D view needs a hierarchical layout. Exact versions will be pinned by the lockfile.
+ELK.js is added only if the graph of paths needs a hierarchical layout. Exact versions will be pinned by the lockfile.
 
 ## Compatibility findings
 

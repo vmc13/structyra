@@ -1,15 +1,21 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import { CityMap } from './map/city-map.js';
 import { messages } from './messages.js';
-import { CityScene } from './scene/city-scene.js';
 import { useView } from './store.js';
+import { CopyLink } from './ui/copy-link.js';
 import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
 import { SourceViewer } from './ui/source-viewer.js';
 import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
+import { syncViewWithAddress } from './view-link.js';
+import { HAS_WEB_GL } from './web-gl.js';
 import type { World } from './world.js';
 
-export function Explorer({ world }: { world: World }) {
+const CityScene = lazy(() => import('./scene/city-scene.js'));
+
+export function Explorer({ world, isShared = false }: { world: World; isShared?: boolean }) {
+  useEffect(() => syncViewWithAddress(world), [world]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       // The search inside the viewer closes first, then the viewer, then the selection.
@@ -24,6 +30,8 @@ export function Explorer({ world }: { world: World }) {
     };
   }, []);
 
+  const mode = useView((view) => view.mode);
+  const setMode = useView((view) => view.setMode);
   const { repository, commitSha, files, otherFiles, dependencies, coverage } = world.snapshot;
   const internal = dependencies.filter(({ status }) => status !== 'external');
   const located = internal.filter(({ targets }) => targets.length === 1);
@@ -31,7 +39,13 @@ export function Explorer({ world }: { world: World }) {
   return (
     <div className="relative h-full">
       <main className="absolute inset-0">
-        <CityScene world={world} />
+        {mode === 'map' ? (
+          <CityMap world={world} />
+        ) : (
+          <Suspense fallback={<p className="grid h-full place-items-center">{messages.loading}</p>}>
+            <CityScene world={world} />
+          </Suspense>
+        )}
       </main>
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-x-4 gap-y-2 p-4 max-sm:flex-col *:pointer-events-auto">
         <div className="max-w-full min-w-0 rounded-xs bg-ground/85 px-3 py-1.5">
@@ -42,9 +56,24 @@ export function Explorer({ world }: { world: World }) {
             <span className="font-mono text-xs">{commitSha.slice(0, 7)}</span>{' '}
             {messages.files(files.length)}
           </p>
-          <a href="/" className="text-flow hover:underline">
-            {messages.openAnother}
-          </a>
+          <p className="flex flex-wrap gap-x-4">
+            <a href="/" className="text-flow hover:underline">
+              {messages.openAnother}
+            </a>
+            {HAS_WEB_GL && (
+              <button
+                type="button"
+                className="text-flow hover:underline"
+                onClick={() => {
+                  setMode(mode === 'map' ? 'city' : 'map');
+                }}
+              >
+                {messages.switchTo[mode === 'map' ? 'city' : 'map']}
+              </button>
+            )}
+            {isShared && <CopyLink />}
+          </p>
+          {!HAS_WEB_GL && <p className="text-xs text-muted">{messages.noWebGl}</p>}
         </div>
         <Search files={[...world.places.keys()]} />
       </header>

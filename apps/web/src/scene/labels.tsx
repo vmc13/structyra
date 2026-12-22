@@ -1,18 +1,9 @@
-import type { District } from '@structyra/city-engine';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Vector3 } from 'three';
+import { hide, labelledDistricts, placeLabels, showAt } from '../district-labels.js';
 import { useView } from '../store.js';
 import { splitPath, type Place, type World } from '../world.js';
-
-const MAX_LABELS = 16;
-const LABEL_GAP = 6;
-
-const labelledDistricts = (world: World): readonly District[] =>
-  world.city.districts
-    .filter(({ level }) => level > 0 && level <= 4)
-    .sort((a, b) => b.fileCount - a.fileCount)
-    .slice(0, MAX_LABELS);
 
 const hoveredPlace = (world: World): Place | undefined => {
   const { hovered } = useView.getState();
@@ -71,37 +62,12 @@ export function LabelProjector({
       if (Math.abs(current.x) > 1 || Math.abs(current.y) > 1 || current.z > 1) return undefined;
       return { x: ((current.x + 1) / 2) * size.width, y: ((1 - current.y) / 2) * size.height };
     };
-    const show = (element: HTMLElement, x: number, y: number): void => {
-      element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      element.style.visibility = 'visible';
-    };
-
-    const hide = (element: HTMLElement): void => {
-      element.style.visibility = 'hidden';
-    };
-
-    // Larger districts come first, so they keep their label when two would collide.
-    const taken: { x: number; y: number; width: number; height: number }[] = [];
-    labelledDistricts(world).forEach(({ plate, elevation }, index) => {
-      const element = elements[index] as HTMLElement;
-      const width = element.offsetWidth;
-      const height = element.offsetHeight;
-      const spot = project(plate.x, elevation, plate.z + plate.depth / 2);
-      const box = spot && { x: spot.x - width / 2, y: spot.y - height / 2, width, height };
-      const isFree =
-        box !== undefined &&
-        taken.every(
-          (other) =>
-            box.x > other.x + other.width + LABEL_GAP ||
-            other.x > box.x + box.width + LABEL_GAP ||
-            box.y > other.y + other.height + LABEL_GAP ||
-            other.y > box.y + box.height + LABEL_GAP,
-        );
-      if (isFree) {
-        taken.push(box);
-        show(element, box.x, box.y);
-      } else hide(element);
-    });
+    placeLabels(
+      labelledDistricts(world).map(({ plate, elevation }, index) => ({
+        element: elements[index] as HTMLElement,
+        spot: project(plate.x, elevation, plate.z + plate.depth / 2),
+      })),
+    );
 
     const tip = elements[elements.length - 1] as HTMLElement;
     const building = hoveredPlace(world);
@@ -109,7 +75,7 @@ export function LabelProjector({
     if (roof === undefined) hide(tip);
     else {
       const x = Math.min(Math.max(roof.x - tip.offsetWidth / 2, 4), size.width - tip.offsetWidth);
-      show(tip, x, Math.max(roof.y - tip.offsetHeight - 10, 4));
+      showAt(tip, x, Math.max(roof.y - tip.offsetHeight - 10, 4));
     }
   });
   return null;

@@ -2,11 +2,10 @@ import { useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, ConeGeometry, CylinderGeometry, Matrix4, type InstancedMesh } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TREE_COLOR } from '../lenses.js';
 import { useView } from '../store.js';
 import { relatedFiles, type World } from '../world.js';
 import { DIMMED, HOVERED, pointerHandlers, SELECTED } from './selection.js';
-
-const LEAVES = '#6f8a5c';
 
 /** One unit tall, like the buildings. */
 function createTreeGeometry() {
@@ -50,7 +49,7 @@ export function Trees({ world }: { world: World }) {
     if (current === null) return;
     const color = new Color();
     trees.forEach(({ path }, index) => {
-      color.set(path === selected ? SELECTED : LEAVES);
+      color.set(path === selected ? SELECTED : TREE_COLOR);
       if (related?.has(path) === false) color.lerp(DIMMED, 0.8);
       if (path === hovered) color.lerp(HOVERED, 0.35);
       current.setColorAt(index, color);

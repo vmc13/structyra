@@ -1,11 +1,18 @@
 import type { RepositoryPath } from '@structyra/core';
 import { create } from 'zustand';
 import type { LensId } from './lenses.js';
+import { HAS_WEB_GL } from './web-gl.js';
 
-interface ViewState {
+/** The same city in 3D, or as a flat map. */
+export type Mode = 'city' | 'map';
+
+const MODE_KEY = 'structyra.mode';
+
+export interface ViewState {
   readonly selected: RepositoryPath | undefined;
   readonly hovered: RepositoryPath | undefined;
   readonly lens: LensId;
+  readonly mode: Mode;
   /** What the camera should travel to. A new object means a new request. */
   readonly destination: { readonly path: RepositoryPath | undefined } | undefined;
   /** The file being read, and the line to show. */
@@ -13,6 +20,8 @@ interface ViewState {
   readonly select: (path: RepositoryPath | undefined) => void;
   readonly hover: (path: RepositoryPath | undefined) => void;
   readonly setLens: (lens: LensId) => void;
+  /** Remembered for the next visit. */
+  readonly setMode: (mode: Mode) => void;
   /** Selects a file and moves the camera to it. */
   readonly visit: (path: RepositoryPath) => void;
   readonly showWholeCity: () => void;
@@ -33,6 +42,7 @@ export const useView = create<ViewState>()((set) => ({
   selected: undefined,
   hovered: undefined,
   lens: 'language',
+  mode: HAS_WEB_GL && localStorage.getItem(MODE_KEY) !== 'map' ? 'city' : 'map',
   destination: undefined,
   source: undefined,
   select: (path) => {
@@ -43,6 +53,10 @@ export const useView = create<ViewState>()((set) => ({
   },
   setLens: (lens) => {
     set({ lens });
+  },
+  setMode: (mode) => {
+    localStorage.setItem(MODE_KEY, mode);
+    set(({ selected }) => ({ mode, hovered: undefined, destination: { path: selected } }));
   },
   visit: (path) => {
     set((view) => ({ ...follow(view, path), destination: { path } }));
