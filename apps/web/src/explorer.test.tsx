@@ -19,7 +19,7 @@ const file = (path: string, complexity: number): FileAnalysis => ({
 });
 
 const snapshot: Snapshot = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   repository: { owner: 'octo', name: 'demo' },
   commitSha: 'a'.repeat(40),
   files: [
@@ -27,6 +27,7 @@ const snapshot: Snapshot = {
     file('src/app/util.ts', 1),
     { path: 'main.go', language: 'Go', codeLines: 5 },
   ],
+  otherFiles: [at('docs/guide.md')],
   dependencies: [
     {
       from: 'src/app.ts',
@@ -39,7 +40,7 @@ const snapshot: Snapshot = {
       rule: 'relative',
     },
   ],
-  coverage: { unparsedFiles: 1, nonCodeFiles: 0, oversizedFiles: 0, computedImports: 0 },
+  coverage: { unparsedFiles: 1, oversizedFiles: 0, computedImports: 0 },
 } as unknown as Snapshot;
 const world = createWorld(snapshot);
 
@@ -52,7 +53,7 @@ afterEach(() => {
 });
 
 it('finds a file with the keyboard, preferring matches in the file name', () => {
-  render(<Search files={snapshot.files} />);
+  render(<Search files={[...world.places.keys()]} />);
   const input = screen.getByRole('combobox');
   fireEvent.change(input, { target: { value: 'APP' } });
   expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
@@ -65,7 +66,7 @@ it('finds a file with the keyboard, preferring matches in the file name', () => 
 });
 
 it('puts names that start with the query first', () => {
-  render(<Search files={[file('a/benchUtil.ts', 1), file('b/util.ts', 1)]} />);
+  render(<Search files={[at('a/benchUtil.ts'), at('b/util.ts')]} />);
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'util.ts' } });
   expect(screen.getAllByRole('option')[0]?.textContent).toBe('util.tsb');
 });
@@ -86,6 +87,13 @@ it('says when a language is not parsed instead of showing zeros', () => {
   render(<Inspector world={world} />);
   expect(screen.getByText(messages.languageNotParsed('Go'))).toBeDefined();
   expect(screen.getAllByText('–')).toHaveLength(3);
+});
+
+it('explains files that are not code', () => {
+  useView.setState({ selected: at('docs/guide.md') });
+  render(<Inspector world={world} />);
+  expect(screen.getByText(messages.notCode)).toBeDefined();
+  expect(screen.queryByText(messages.linesOfCode)).toBeNull();
 });
 
 it('only paints colours that the legend explains', () => {

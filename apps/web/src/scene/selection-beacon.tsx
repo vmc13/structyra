@@ -5,7 +5,7 @@ import type { World } from '../world.js';
 /** A survey pole over the selected building, visible from anywhere in the city. */
 export function SelectionBeacon({ world }: { world: World }) {
   const selected = useView((view) => view.selected);
-  const building = selected && world.buildings.get(selected);
+  const building = selected && world.places.get(selected);
   if (!building) return null;
   const { x, z, elevation, height } = building;
   const top = elevation + height;

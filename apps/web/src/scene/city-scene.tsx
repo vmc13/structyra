@@ -11,6 +11,8 @@ import { LabelLayer, LabelProjector } from './labels.js';
 import { Landscape } from './landscape.js';
 import { prefersReducedMotion } from './motion.js';
 import { SelectionBeacon } from './selection-beacon.js';
+import { Streets } from './streets.js';
+import { Trees } from './trees.js';
 
 const FIELD_OF_VIEW = 40;
 /** Unit vector from the city towards the opening viewpoint. */
@@ -31,7 +33,7 @@ function Camera({ world }: { world: World }) {
     const camera = controls.current;
     if (camera === null) return;
     const animate = destination !== undefined && !prefersReducedMotion();
-    const building = destination?.path && world.buildings.get(destination.path);
+    const building = destination?.path && world.places.get(destination.path);
     if (building) {
       const { x, z, elevation, height } = building;
       const distance = Math.max(height * 1.6, 26);
@@ -101,6 +103,8 @@ export function CityScene({ world }: { world: World }) {
           />
         </directionalLight>
         <Districts city={world.city} />
+        <Streets streets={world.city.streets} />
+        <Trees world={world} />
         <Buildings world={world} />
         <DependencyLines world={world} />
         <SelectionBeacon world={world} />

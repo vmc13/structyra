@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { BackSide, Color, PlaneGeometry, ShaderMaterial } from 'three';
+import { DRAW_ORDER } from './draw-order.js';
 
 /** Distances are in city spans, so that every city gets the same view. */
 const RADIUS = 9;
-const SEGMENTS = 220;
+const SEGMENTS = 140;
 
 const HORIZON = new Color('#42565e');
 const colors = {
@@ -113,8 +114,13 @@ export function Landscape({ span }: { span: number }) {
   const sky = useMemo(() => skyMaterial(), []);
   return (
     <group scale={span}>
-      <mesh geometry={terrain} material={ground} position-y={-0.3 / span} />
-      <mesh material={sky} renderOrder={-1}>
+      <mesh
+        geometry={terrain}
+        material={ground}
+        renderOrder={DRAW_ORDER.terrain}
+        position-y={-0.3 / span}
+      />
+      <mesh material={sky} renderOrder={DRAW_ORDER.sky}>
         <sphereGeometry args={[RADIUS * 1.05, 48, 24]} />
       </mesh>
     </group>

@@ -16,11 +16,12 @@ export const messages = {
   noResults: 'No file matches',
   close: 'Close details',
   resetView: 'See the whole city',
-  files: (count: number) => plural(count, 'file'),
+  files: (count: number) => plural(count, 'code file'),
   lines: (count: number) => plural(count, 'line'),
   coverage: (known: number, total: number) =>
     `${number.format(known)} of ${number.format(total)} internal dependencies located`,
-  hiddenFiles: (count: number) => `${plural(count, 'other file')} not shown`,
+  trees: (count: number) => `${plural(count, 'tree')}: files that are not code`,
+  oversizedFiles: (count: number) => `${plural(count, 'code file')} too large to analyse`,
   lens: 'Colour by',
   lenses: { language: 'Language', complexity: 'Complexity', coupling: 'Connections' },
   lensHints: {
@@ -33,6 +34,8 @@ export const messages = {
     'Height follows lines of code, on a square root scale. Width follows declared symbols, up to a limit.',
     `Houses have up to ${number.format(HOUSE_MAX_LINES)} lines of code, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,
     'The more files use a file, the more of its windows are lit.',
+    'Each tree is a file that is not code, such as documentation, images or settings.',
+    'Streets separate folders. They are wider near the repository root.',
     'Hills and sky are only scenery.',
   ],
   encodingTitle: 'How to read the city',
@@ -46,6 +49,7 @@ export const messages = {
   openSource: 'Open on GitHub',
   repositoryRoot: 'repository root',
   parseErrors: 'The parser had to skip part of this file, so some details may be missing.',
+  notCode: 'This file is not code, so it was not analysed.',
   languageNotParsed: (language: string) =>
     `Structyra does not parse ${language} yet. Only its lines are counted.`,
   status: {

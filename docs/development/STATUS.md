@@ -14,7 +14,7 @@ Last updated: 2026-12-22
 - `@structyra/graph-engine`: dependency index only. No cycles, paths or centrality yet.
 - `@structyra/city-engine`: deterministic city layout (ADR 0006).
 - `apps/worker`: a command line (`pnpm analyze <url>`). It is not a queue worker yet.
-- `apps/web` (`pnpm dev`): 3D city from a local snapshot, with houses, blocks and towers, lit windows and surrounding scenery, camera, search, selection, dependency lines, inspector, three lenses, and links to the source on GitHub.
+- `apps/web` (`pnpm dev`): 3D city from a local snapshot, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, three lenses, and links to the source on GitHub.
 
 Not built: import from the browser, Python, API, database, queue, isolated analysis process, 2D view, source viewer, cycle detection, share links.
 
@@ -31,7 +31,7 @@ Not built: import from the browser, Python, API, database, queue, isolated analy
 
 - Analysis of real repositories, including download: zod 5.7 s (534 code files), vite within 11 s (2,210).
 - 6,395 verified relative dependencies in zod, zustand, excalidraw and vite matched an independent check, with no difference. This is not the manual sample the PRD asks for.
-- Drawing one frame of a synthetic city of 10,000 buildings on Intel UHD integrated graphics, waiting for the GPU, with windows and scenery: median 17.7 ms and worst 26.8 ms at 2400x1350. Real frame rate was not measured, nor any discrete GPU.
+- Drawing one frame of a synthetic city of 10,000 buildings and 4,265 trees on Intel UHD integrated graphics, waiting for the GPU, with streets, windows and scenery: median 19 ms and worst 23.5 ms at 2400x1350 with the page visible. Another run at 1920x1080 with the page hidden and the graphics card shared gave about 30 ms. Real frame rate was not measured, nor any discrete GPU.
 
 ## Next
 
@@ -42,6 +42,7 @@ Not built: import from the browser, Python, API, database, queue, isolated analy
 ## Known limitations
 
 - Tree-sitter reports syntax errors in a few valid files (for example 4 of 528 in zod). The inspector warns about them. The cause has not been investigated.
+- Every file that is not code is one tree, without a limit. Repositories with tens of thousands of them were not tested.
 - One new file can still move other buildings noticeably in some cities (ADR 0006).
 - Without WebGL a message is shown and search and the inspector are meant to keep working. This was not tested in a browser without WebGL.
 

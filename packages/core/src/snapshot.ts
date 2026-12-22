@@ -47,8 +47,7 @@ export interface FileAnalysis {
 export interface AnalysisCoverage {
   /** Programming language files Structyra recognises but does not parse yet. */
   readonly unparsedFiles: number;
-  /** Documentation, data, configuration, media and other files left out of the city. */
-  readonly nonCodeFiles: number;
+  /** Code files left out because they are too large to read. */
   readonly oversizedFiles: number;
   /** Imports whose target is computed at runtime and cannot be known statically. */
   readonly computedImports: number;
@@ -58,13 +57,15 @@ export interface Analysis {
   readonly analyzerVersion: string;
   /** Sorted by path. */
   readonly files: readonly FileAnalysis[];
+  /** Documentation, data, configuration, media and other files that are not code. Sorted. */
+  readonly otherFiles: readonly RepositoryPath[];
   /** Sorted by origin, then by line. */
   readonly dependencies: readonly Dependency[];
   readonly coverage: AnalysisCoverage;
 }
 
 export interface Snapshot extends Analysis {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly repository: { readonly owner: string; readonly name: string };
   readonly commitSha: string;
 }

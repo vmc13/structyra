@@ -1,4 +1,4 @@
-import type { FileAnalysis, RepositoryPath } from '@structyra/core';
+import type { RepositoryPath } from '@structyra/core';
 import { useId, useMemo, useState } from 'react';
 import { messages } from '../messages.js';
 import { useView } from '../store.js';
@@ -7,13 +7,13 @@ import { splitPath } from '../world.js';
 const MAX_RESULTS = 12;
 
 /** Names that start with the query come first. Files whose name matches come before files that only match by directory. */
-function findFiles(files: readonly FileAnalysis[], query: string): RepositoryPath[] {
+function findFiles(files: readonly RepositoryPath[], query: string): RepositoryPath[] {
   const wanted = query.trim().toLowerCase();
   if (wanted === '') return [];
   const byStart: RepositoryPath[] = [];
   const byName: RepositoryPath[] = [];
   const byPath: RepositoryPath[] = [];
-  for (const { path } of files) {
+  for (const path of files) {
     const lower = path.toLowerCase();
     const { name } = splitPath(lower);
     if (name.startsWith(wanted)) byStart.push(path);
@@ -23,7 +23,7 @@ function findFiles(files: readonly FileAnalysis[], query: string): RepositoryPat
   return [...byStart, ...byName, ...byPath].slice(0, MAX_RESULTS);
 }
 
-export function Search({ files }: { files: readonly FileAnalysis[] }) {
+export function Search({ files }: { files: readonly RepositoryPath[] }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();

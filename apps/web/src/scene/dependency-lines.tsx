@@ -1,17 +1,16 @@
-import type { Building } from '@structyra/city-engine';
 import type { RepositoryPath } from '@structyra/core';
 import { Line } from '@react-three/drei';
 import { useMemo } from 'react';
 import { QuadraticBezierCurve3, Vector3 } from 'three';
 import { useView } from '../store.js';
-import type { World } from '../world.js';
+import type { Place, World } from '../world.js';
 
 const SEGMENTS = 20;
 const OUTGOING = '#6fc2ae';
 const INCOMING = '#ece5d6';
 
 /** An arc between two roofs, as pairs of points. */
-function arc(from: Building, to: Building): Vector3[] {
+function arc(from: Place, to: Place): Vector3[] {
   const start = new Vector3(from.x, from.elevation + from.height, from.z);
   const end = new Vector3(to.x, to.elevation + to.height, to.z);
   const middle = start.clone().lerp(end, 0.5);
@@ -28,7 +27,7 @@ interface Bundle {
 }
 
 function createBundles(world: World, selected: RepositoryPath): Bundle[] {
-  const origin = world.buildings.get(selected);
+  const origin = world.places.get(selected);
   if (origin === undefined) return [];
 
   const collect = (direction: 'outgoing' | 'incoming', color: string): Bundle[] => {
@@ -47,7 +46,7 @@ function createBundles(world: World, selected: RepositoryPath): Bundle[] {
       points: [...certain]
         .filter(([, isCertain]) => isCertain !== dashed)
         .flatMap(([path]) => {
-          const other = world.buildings.get(path);
+          const other = world.places.get(path);
           return other === undefined ? [] : arc(origin, other);
         }),
     }));

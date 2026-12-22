@@ -1,9 +1,9 @@
-import type { Building, District } from '@structyra/city-engine';
+import type { District } from '@structyra/city-engine';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Vector3 } from 'three';
 import { useView } from '../store.js';
-import { splitPath, type World } from '../world.js';
+import { splitPath, type Place, type World } from '../world.js';
 
 const MAX_LABELS = 16;
 const LABEL_GAP = 6;
@@ -14,9 +14,9 @@ const labelledDistricts = (world: World): readonly District[] =>
     .sort((a, b) => b.fileCount - a.fileCount)
     .slice(0, MAX_LABELS);
 
-const hoveredBuilding = (world: World): Building | undefined => {
+const hoveredPlace = (world: World): Place | undefined => {
   const { hovered } = useView.getState();
-  return hovered && world.buildings.get(hovered);
+  return hovered && world.places.get(hovered);
 };
 
 /** Plain HTML above the canvas, positioned by `LabelProjector` on each drawn frame. */
@@ -104,7 +104,7 @@ export function LabelProjector({
     });
 
     const tip = elements[elements.length - 1] as HTMLElement;
-    const building = hoveredBuilding(world);
+    const building = hoveredPlace(world);
     const roof = building && project(building.x, building.elevation + building.height, building.z);
     if (roof === undefined) hide(tip);
     else {

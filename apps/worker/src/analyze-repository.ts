@@ -27,6 +27,6 @@ export async function analyzeRepository(
     for await (const { objectId, bytes } of snapshot.readBlobs([...pathsByObject.keys()])) {
       for (const path of pathsByObject.get(objectId) ?? []) analyzer.add(path, bytes);
     }
-    return { schemaVersion: 1, repository, commitSha, ...analyzer.finish() };
+    return { schemaVersion: 2, repository, commitSha, ...analyzer.finish() };
   });
 }

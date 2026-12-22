@@ -11,13 +11,11 @@ import {
 } from 'three';
 import { LENSES } from '../lenses.js';
 import { useView } from '../store.js';
-import type { World } from '../world.js';
+import { relatedFiles, type World } from '../world.js';
 import { createFacadeMaterial, createShape } from './building-shapes.js';
 import { prefersReducedMotion } from './motion.js';
+import { DIMMED, HOVERED, pointerHandlers, SELECTED } from './selection.js';
 
-const DIMMED = new Color('#1d292b');
-const HOVERED = new Color('#ffffff');
-const SELECTED = '#e8b04a';
 const RISE_SECONDS = 1.1;
 /** Files used by this many others, or more, have every window that can be lit switched on. */
 const BUSY = 30;
@@ -76,7 +74,6 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
   const lens = useView((view) => view.lens);
   const selected = useView((view) => view.selected);
   const hovered = useView((view) => view.hovered);
-  const { select, hover } = useView.getState();
   const geometry = useMemo(() => {
     const shape = createShape(kind);
     const light = new Float32Array(buildings.length);
@@ -96,15 +93,7 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
   }, [buildings]);
 
   // Files related to the selection keep their colour and everything else steps back.
-  const related = useMemo(() => {
-    if (selected === undefined) return undefined;
-    const { dependencies } = world;
-    return new Set([
-      selected,
-      ...dependencies.outgoing(selected).flatMap(({ targets }) => targets),
-      ...dependencies.incoming(selected).map(({ from }) => from),
-    ]);
-  }, [world, selected]);
+  const related = useMemo(() => relatedFiles(world, selected), [world, selected]);
 
   useEffect(() => {
     const current = mesh.current;
@@ -133,20 +122,7 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
       args={[geometry, material, buildings.length]}
       castShadow
       receiveShadow
-      onPointerMove={(event) => {
-        event.stopPropagation();
-        const path = event.instanceId === undefined ? undefined : buildings[event.instanceId]?.path;
-        if (path !== useView.getState().hovered) hover(path);
-      }}
-      onPointerOut={() => {
-        hover(undefined);
-      }}
-      onClick={(event) => {
-        event.stopPropagation();
-        // Releasing the button after dragging the camera is not a click on a building.
-        if (event.delta > 4 || event.instanceId === undefined) return;
-        select(buildings[event.instanceId]?.path);
-      }}
+      {...pointerHandlers(buildings)}
     />
   );
 }

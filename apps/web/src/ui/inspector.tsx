@@ -52,7 +52,7 @@ function Section({
   return (
     <details open={count > 0 && count <= 40} className="border-t border-line py-2">
       <summary className="cursor-pointer py-1 font-semibold">
-        {title} <span className="font-mono text-xs font-normal text-muted">{count}</span>
+        {title} <span className="text-xs font-normal text-muted">{count}</span>
       </summary>
       {count === 0 ? <p className="text-muted">{messages.nothing}</p> : children}
     </details>
@@ -126,7 +126,7 @@ function ReferenceList(props: {
             key={index}
             world={world}
             dependency={dependency}
-            ends={endsOf(dependency).filter((path) => world.files.has(path))}
+            ends={endsOf(dependency).filter((path) => world.places.has(path))}
           />
         ))}
       </ul>
@@ -154,13 +154,12 @@ export function Inspector({ world }: { world: World }) {
 function Details({ world, path }: { world: World; path: RepositoryPath }) {
   const select = useView((view) => view.select);
   const file = world.files.get(path);
-  if (file === undefined) return null;
 
   const { dependencies } = world;
   const { name, directory } = splitPath(path);
   const outgoing = dependencies.outgoing(path);
   const incoming = dependencies.incoming(path);
-  const symbols = file.syntax?.symbols ?? [];
+  const symbols = file?.syntax?.symbols ?? [];
 
   return (
     <aside
@@ -184,16 +183,22 @@ function Details({ world, path }: { world: World; path: RepositoryPath }) {
         </button>
       </div>
 
-      <dl className="my-3 grid grid-cols-2 gap-2">
-        <Fact label={messages.linesOfCode} value={file.codeLines} />
-        <Fact label={messages.complexity} value={file.syntax?.complexity} />
-        <Fact label={messages.usedBy} value={file.syntax && dependencies.fanIn(path)} />
-        <Fact label={messages.uses} value={file.syntax && dependencies.fanOut(path)} />
-      </dl>
-      {file.syntax === undefined && (
+      {file === undefined ? (
+        <p className="my-3 text-muted">{messages.notCode}</p>
+      ) : (
+        <dl className="my-3 grid grid-cols-2 gap-2">
+          <Fact label={messages.linesOfCode} value={file.codeLines} />
+          <Fact label={messages.complexity} value={file.syntax?.complexity} />
+          <Fact label={messages.usedBy} value={file.syntax && dependencies.fanIn(path)} />
+          <Fact label={messages.uses} value={file.syntax && dependencies.fanOut(path)} />
+        </dl>
+      )}
+      {file && file.syntax === undefined && (
         <p className="mb-3 text-muted">{messages.languageNotParsed(file.language)}</p>
       )}
-      {file.syntax?.hasErrors === true && <p className="mb-3 text-alert">{messages.parseErrors}</p>}
+      {file?.syntax?.hasErrors === true && (
+        <p className="mb-3 text-alert">{messages.parseErrors}</p>
+      )}
       <a
         className="mb-3 inline-block text-flow hover:underline"
         href={sourceUrl(world, path)}
@@ -203,31 +208,35 @@ function Details({ world, path }: { world: World; path: RepositoryPath }) {
         {messages.openSource}
       </a>
 
-      <Section title={messages.uses} count={outgoing.length}>
-        <ReferenceList world={world} dependencies={outgoing} endsOf={({ targets }) => targets} />
-      </Section>
+      {file && (
+        <Section title={messages.uses} count={outgoing.length}>
+          <ReferenceList world={world} dependencies={outgoing} endsOf={({ targets }) => targets} />
+        </Section>
+      )}
       <Section title={messages.usedBy} count={incoming.length}>
         <ReferenceList world={world} dependencies={incoming} endsOf={({ from }) => [from]} />
       </Section>
-      <Section title={messages.symbols} count={symbols.length}>
-        <ul>
-          {symbols.map((symbol) => (
-            <li key={`${String(symbol.line)}:${symbol.name}`} className="flex gap-2 py-0.5">
-              <a
-                className="min-w-0 flex-1 truncate font-mono text-xs leading-5 hover:underline"
-                href={sourceUrl(world, path, symbol.line)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {symbol.name}
-              </a>
-              <span className="text-xs text-muted">
-                {messages.lines(symbol.endLine - symbol.line + 1)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {file && (
+        <Section title={messages.symbols} count={symbols.length}>
+          <ul>
+            {symbols.map((symbol) => (
+              <li key={`${String(symbol.line)}:${symbol.name}`} className="flex gap-2 py-0.5">
+                <a
+                  className="min-w-0 flex-1 truncate font-mono text-xs leading-5 hover:underline"
+                  href={sourceUrl(world, path, symbol.line)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {symbol.name}
+                </a>
+                <span className="text-xs text-muted">
+                  {messages.lines(symbol.endLine - symbol.line + 1)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </aside>
   );
 }

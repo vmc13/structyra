@@ -19,7 +19,7 @@ Status: **approved** on 2026-12-22. See `../development/STATUS.md` for what is i
 | F11 | Share a link that restores the snapshot, selection and lens                                                        |
 | F12 | Show analysis coverage and limitations for each snapshot                                                           |
 
-Files in other languages appear as buildings with line counts and no dependency claims.
+Files in other languages appear as buildings with line counts and no dependency claims. Files that are not code appear as trees.
 
 Out of the MVP: private repositories, accounts, Sandbox, Challenge, Time Machine, class-level cities, video export.
 

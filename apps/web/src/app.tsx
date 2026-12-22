@@ -36,7 +36,7 @@ function Explorer({ world }: { world: World }) {
     };
   }, [select]);
 
-  const { repository, commitSha, files, dependencies, coverage } = world.snapshot;
+  const { repository, commitSha, files, otherFiles, dependencies, coverage } = world.snapshot;
   const internal = dependencies.filter(({ status }) => status !== 'external');
   const located = internal.filter(({ targets }) => targets.length === 1);
 
@@ -55,11 +55,12 @@ function Explorer({ world }: { world: World }) {
             {messages.files(files.length)}
           </p>
         </div>
-        <Search files={files} />
+        <Search files={[...world.places.keys()]} />
       </header>
       <LensPanel>
         <p>{messages.coverage(located.length, internal.length)}</p>
-        <p>{messages.hiddenFiles(coverage.nonCodeFiles + coverage.oversizedFiles)}</p>
+        <p>{messages.trees(otherFiles.length)}</p>
+        {coverage.oversizedFiles > 0 && <p>{messages.oversizedFiles(coverage.oversizedFiles)}</p>}
       </LensPanel>
       <Inspector world={world} />
     </div>

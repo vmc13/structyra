@@ -57,7 +57,7 @@ if (x) walk();
   });
 
   it('parses JSX, JavaScript and code with syntax errors', async () => {
-    const { files } = await analyze({
+    const { files, otherFiles } = await analyze({
       'a.tsx': 'export const View = () => <div>{ok && <b />}</div>;',
       'b.js': 'class A { run = () => {}; }\nconst B = class { go() {} };',
       'c.ts': 'function broken( {',
@@ -65,6 +65,7 @@ if (x) walk();
       'README.md': '# hi',
     });
     expect(files.map(({ path }) => path)).toEqual(['a.tsx', 'b.js', 'c.ts', 'd.py']);
+    expect(otherFiles).toEqual(['README.md']);
     expect(files[0]?.syntax?.symbols).toMatchObject([{ name: 'View', complexity: 2 }]);
     expect(files[1]?.syntax?.symbols.map(({ name }) => name)).toEqual(['A', 'A.run', 'B', 'B.go']);
     expect(files[2]?.syntax?.hasErrors).toBe(true);

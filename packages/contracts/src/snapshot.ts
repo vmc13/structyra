@@ -38,15 +38,15 @@ const dependency = z.object({
 
 /** The stored and transmitted form of an analysis. */
 export const snapshotSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   repository: z.object({ owner: z.string(), name: z.string() }),
   commitSha: z.string().regex(/^[\da-f]{40}$/),
   analyzerVersion: z.string(),
   files: z.array(file),
+  otherFiles: z.array(path),
   dependencies: z.array(dependency),
   coverage: z.object({
     unparsedFiles: count,
-    nonCodeFiles: count,
     oversizedFiles: count,
     computedImports: count,
   }),

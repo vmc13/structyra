@@ -60,13 +60,24 @@ function raise(skyline: readonly Step[], x: number, width: number, z: number): S
 
 /**
  * Packs rectangles in the given order, each one as near to the back as it fits. Keeping the order,
- * instead of sorting by size, is what keeps places recognisable when one rectangle grows.
+ * instead of sorting by size, is what keeps places recognisable when one rectangle grows. A few
+ * fixed widths are tried and the most compact result wins.
  */
 export function pack<T extends Size>(items: readonly T[], gap: number): Packing<T> {
   const area = items.reduce((sum, item) => sum + (item.width + gap) * (item.depth + gap), 0);
-  const limit =
-    Math.max(steppedWidth(Math.sqrt(area * ASPECT)), ...items.map(({ width }) => width)) + gap;
+  const widest = Math.max(0, ...items.map(({ width }) => width));
+  const estimate = steppedWidth(Math.sqrt(area * ASPECT));
+  return [estimate / STEP_RATIO, estimate, estimate * STEP_RATIO]
+    .map((width) => packInto(items, gap, Math.max(width, widest) + gap))
+    .reduce((best, next) => (extent(next) < extent(best) - EPSILON ? next : best));
+}
 
+/** Half the perimeter, weighted by the wanted shape. Small means compact and well proportioned. */
+function extent({ width, depth }: Size): number {
+  return width / ASPECT + depth;
+}
+
+function packInto<T extends Size>(items: readonly T[], gap: number, limit: number): Packing<T> {
   let skyline: Step[] = [{ x: 0, width: limit, z: 0 }];
   const placed: { item: T; x: number; z: number }[] = [];
   for (const item of items) {

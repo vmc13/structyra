@@ -11,7 +11,7 @@ import { createTypeScriptParsers, type ModuleReference } from './parse-typescrip
 import { createModuleResolver } from './resolve-typescript.js';
 
 /** Raise this whenever the same source would produce a different analysis. */
-export const ANALYZER_VERSION = '1';
+export const ANALYZER_VERSION = '2';
 
 const RESOLUTION_CONFIG = /(?:^|\/)(?:package\.json|[^/]*[jt]sconfig[^/]*\.json)$/;
 
@@ -74,10 +74,10 @@ export async function createRepositoryAnalyzer(
       return {
         analyzerVersion: ANALYZER_VERSION,
         files,
+        otherFiles: paths.filter((path) => languageOf(path) === undefined).sort(compareCodeUnits),
         dependencies,
         coverage: {
           unparsedFiles: files.filter(({ syntax }) => syntax === undefined).length,
-          nonCodeFiles: paths.filter((path) => languageOf(path) === undefined).length,
           oversizedFiles,
           computedImports,
         },

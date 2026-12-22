@@ -1,9 +1,10 @@
 import type { City, Rect } from '@structyra/city-engine';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, Matrix4, type InstancedMesh } from 'three';
+import { DRAW_ORDER } from './draw-order.js';
 
-const PLATE_LOW = new Color('#1c2d30');
-const PLATE_HIGH = new Color('#4a6568');
+const PLATE_LOW = new Color('#1e302b');
+const PLATE_HIGH = new Color('#4b6a5c');
 const PLATE_THICKNESS = 0.35;
 
 interface Slab {
@@ -30,7 +31,12 @@ function Slabs({ slabs }: { slabs: readonly Slab[] }) {
     current.computeBoundingSphere();
   }, [slabs]);
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, slabs.length]} receiveShadow>
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, undefined, slabs.length]}
+      receiveShadow
+      renderOrder={DRAW_ORDER.plates}
+    >
       <boxGeometry />
       <meshLambertMaterial />
     </instancedMesh>
@@ -41,7 +47,8 @@ function Slabs({ slabs }: { slabs: readonly Slab[] }) {
 export function Districts({ city }: { city: City }) {
   const slabs = useMemo(
     () =>
-      city.districts.map(({ plate, level, elevation }): Slab => ({
+      // Children before parents: the upper plates hide most of the lower ones.
+      city.districts.toReversed().map(({ plate, level, elevation }): Slab => ({
         rect: plate,
         top: elevation,
         color: PLATE_LOW.clone().lerp(PLATE_HIGH, Math.min(level / 6, 1)),

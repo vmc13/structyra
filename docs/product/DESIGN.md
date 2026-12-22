@@ -26,6 +26,8 @@ Typography: Archivo for the interface, JetBrains Mono for code and figures, both
 - Height is lines of code on a square-root scale. The legend states the scale and the inspector gives the exact number.
 - Shape is lines of code in three steps: houses up to 60, blocks up to 400, towers above. Every shape ends exactly at the building height.
 - Lit windows show how many files use this one, on a square root scale that is full at 30. Which windows are lit has no meaning. Windows go dark while an unrelated building is selected.
+- Each tree is a file that is not code. Trees stand with the other files of their directory.
+- Streets separate the blocks of a directory: its own files and each subdirectory. They are wider near the repository root. Pavements and lane markings carry no extra data.
 - Footprint is the number of declared symbols, within fixed limits.
 - Colour depends on the active lens, with one lens at a time and its legend always visible.
 - Dependency status uses line style as well as colour: solid is verified, dashed is inferred, a fork is ambiguous, a broken stub is unresolved.
