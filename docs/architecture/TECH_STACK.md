@@ -15,7 +15,7 @@ Versions read from the npm registry on 2026-12-22. The main packages were instal
 | Graph                 | Graphology 0.26, Sigma 4.1, `@react-sigma/core` 6.0                                                       |
 | API                   | Fastify 5.12, `@fastify/swagger` 9.10, `fastify-type-provider-zod` 7.0, Pino 10                           |
 | Analysis              | `web-tree-sitter` 0.27 with grammars for TypeScript 0.23, JavaScript 0.25 and Python 0.25                 |
-| GitHub and Git        | Octokit 5, Git CLI                                                                                        |
+| GitHub and Git        | Git CLI; Octokit only when a feature needs the GitHub REST API                                            |
 | Data and queue        | PostgreSQL, Drizzle 0.45, BullMQ 6.9 on its PostgreSQL backend (ADR 0004)                                 |
 | Quality               | ESLint 10, typescript-eslint 8, Prettier 3, Husky 9, lint-staged 17, commitlint 21, dependency-cruiser 18 |
 | Tests                 | Vitest 5.1, React Testing Library 16, Playwright 1.66, Testcontainers 12                                  |
@@ -38,7 +38,7 @@ ELK.js is added only if the 2D view needs a hierarchical layout. Exact versions 
 - `web-tree-sitter` parsed 3,000 installed JavaScript files (17.7 MB) in 4.8 seconds, about 3.7 MB/s on one thread, including file reads, with no syntax errors. One run, one machine; symbol extraction not included.
 - TypeScript 6.0.3 resolved a path alias through an in-memory host and reported missing modules, without touching the disk.
 
-Not yet checked: rendering performance, browser build, Docker images, BullMQ or PostgreSQL at runtime, Git fetching.
+Not yet checked: rendering performance, browser build, production Docker images. Git fetching and the queue were checked later: see ADRs 0004 and 0005.
 
 ## Licences
 

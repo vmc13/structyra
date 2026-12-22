@@ -9,6 +9,12 @@ export default {
       to: { pathNot: '^packages/core/src' },
     },
     {
+      name: 'git-integration-uses-only-core',
+      severity: 'error',
+      from: { path: '^packages/git-integration/' },
+      to: { path: '^packages/', pathNot: '^packages/(git-integration|core)/' },
+    },
+    {
       name: 'packages-do-not-import-apps',
       severity: 'error',
       from: { path: '^packages/' },

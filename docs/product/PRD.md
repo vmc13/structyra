@@ -27,7 +27,8 @@ Out of the MVP: private repositories, accounts, Sandbox, Challenge, Time Machine
 
 | Limit                          | Value     |
 | ------------------------------ | --------- |
-| Reported repository size       | 500 MB    |
+| Data fetched for one commit    | 500 MB    |
+| Entries in the commit          | 100,000   |
 | Source files analysed          | 20,000    |
 | Single file                    | 1 MB      |
 | Total analysis time            | 5 minutes |

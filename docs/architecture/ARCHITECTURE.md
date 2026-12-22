@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **approved** on 2026-12-22. Only the first part of `core` exists; see `../development/STATUS.md`.
+Status: **approved** on 2026-12-22. `git-integration` and the first part of `core` exist; see `../development/STATUS.md`.
 
 A modular monolith with an independent worker. Pure engines sit in the middle and I/O stays at the edges.
 
@@ -24,7 +24,7 @@ flowchart LR
 | `contracts`         | Zod schemas for HTTP, SSE and the snapshot document   | `core`                                      | 01         |
 | `analyzer`          | Parsing, symbols, resolution per language             | `core`                                      | 01         |
 | `graph-engine`      | Cycles, reachability, paths, centrality               | `core`                                      | 01         |
-| `git-integration`   | URL validation, GitHub metadata, object reading       | `core`                                      | 01         |
+| `git-integration`   | URL validation, commit resolution, object reading     | `core`                                      | 01         |
 | `database`          | Drizzle schema, migrations, queries                   | `core`, `contracts`                         | 01         |
 | `city-engine`       | Snapshot to city geometry                             | `core`                                      | 02         |
 | `simulation-engine` | Virtual operations, before/after                      | `core`, `graph-engine`                      | 04         |
