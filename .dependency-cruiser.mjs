@@ -15,6 +15,24 @@ export default {
       to: { path: '^packages/', pathNot: '^packages/(git-integration|core)/' },
     },
     {
+      name: 'engines-use-only-core',
+      severity: 'error',
+      from: { path: '^packages/(graph|city|simulation|game)-engine/src', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^packages/(core|(graph|city|simulation|game)-engine)/' },
+    },
+    {
+      name: 'contracts-and-analyzer-use-only-core',
+      severity: 'error',
+      from: { path: '^packages/(contracts|analyzer)/' },
+      to: { path: '^packages/', pathNot: '^packages/(contracts|analyzer|core)/' },
+    },
+    {
+      name: 'web-stays-out-of-the-analysis',
+      severity: 'error',
+      from: { path: '^apps/web/' },
+      to: { path: '^(packages/(git-integration|analyzer)|apps/worker)/' },
+    },
+    {
       name: 'packages-do-not-import-apps',
       severity: 'error',
       from: { path: '^packages/' },

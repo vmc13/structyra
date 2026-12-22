@@ -2,9 +2,25 @@
 
 **Your code is a world. Explore it.**
 
-Structyra will turn Git repositories into explorable 3D worlds where every building and road is traceable to a fact in the code.
+Structyra turns Git repositories into explorable 3D worlds where every building and line is traceable to a fact in the code.
 
-> **Status: foundation.** There is no usable application yet. This repository currently contains the research, the architecture and the development pipeline. See [STATUS](docs/development/STATUS.md) for exactly what exists.
+> **Status: early preview.** You can analyse a public TypeScript or JavaScript repository on your computer and explore it as a 3D city. There is no server, import screen or Python support yet. See [STATUS](docs/development/STATUS.md) for exactly what exists.
+
+## Try it
+
+Requires Node.js 24, pnpm 12 and Git.
+
+```sh
+pnpm install
+pnpm analyze https://github.com/colinhacks/zod
+pnpm dev
+```
+
+Then open http://localhost:5173. The analysis reads the repository without running, building or checking out its code. Run `pnpm analyze` with another address and reload to see a different city.
+
+- Drag to rotate, right-drag to move, scroll to zoom.
+- Click a building, or search for a file, to see its metrics, symbols and dependencies.
+- Solid lines are verified dependencies. Dashed lines are inferred or ambiguous.
 
 ## What is planned for the first release
 
@@ -18,10 +34,7 @@ Architecture simulation, challenges and a time machine follow later. See the [ro
 
 ## Development
 
-Requires Node.js 24 and pnpm 12.
-
 ```sh
-pnpm install
 pnpm build
 pnpm test
 ```

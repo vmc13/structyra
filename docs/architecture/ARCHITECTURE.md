@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **approved** on 2026-12-22. `git-integration` and the first part of `core` exist; see `../development/STATUS.md`.
+Status: **approved** on 2026-12-22. The Git reader, the TypeScript and JavaScript analyzer, the city engine and a first web app exist. The API, database, queue and isolated analysis process do not. See `../development/STATUS.md`.
 
 A modular monolith with an independent worker. Pure engines sit in the middle and I/O stays at the edges.
 
@@ -13,7 +13,7 @@ flowchart LR
   Worker -->|fetch objects| GitHub
   Worker --> Child[Isolated analysis process]
   Worker --> Db
-  Web --> Engines[city-engine and graph-engine in a Web Worker]
+  Web --> Engines[city-engine and graph-engine]
 ```
 
 ## Packages
@@ -39,7 +39,9 @@ Shared tool configuration lives at the repository root. UI components live in `a
 3. The worker fetches the commit into a bare repository and reads objects without a checkout.
 4. An isolated child process parses files, resolves dependencies and computes metrics.
 5. The worker stores one compressed snapshot document and removes the temporary directory.
-6. The browser loads the snapshot, then computes the city in a Web Worker.
+6. The browser loads the snapshot, then computes the city. This runs on the main thread because 10,000 files take about 30 ms; move it to a Web Worker if that stops being true.
+
+Today `pnpm analyze` runs steps 3 to 5 in one process on the developer's computer and writes the snapshot to `apps/web/public/local/`, which Git ignores.
 
 ## Core contract
 
@@ -57,11 +59,11 @@ interface Dependency {
   rule: string; // resolver rule that produced the result
 }
 
-interface LanguageAnalyzer {
-  id: string;
-  extensions: readonly string[];
-  parse(file: SourceFile): ParsedFile;
-  resolve(file: ParsedFile, repo: RepositoryIndex): Dependency[];
+interface FileAnalysis {
+  path: string;
+  language: string;
+  codeLines: number;
+  syntax?: { complexity: number; symbols: CodeSymbol[]; hasErrors: boolean }; // absent when the language is not parsed
 }
 ```
 

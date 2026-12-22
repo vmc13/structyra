@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Tokens from docs/product/DESIGN.md. Scene colours live in src/lenses.ts. */
+@theme {
+  --color-*: initial;
+  --color-ground: #11191b;
+  --color-surface: #1a2527;
+  --color-line: #33444a;
+  --color-text: #ece5d6;
+  --color-muted: #a3ada8;
+  --color-signal: #e8b04a;
+  --color-flow: #6fc2ae;
+  --color-alert: #ee7f63;
+  --font-sans: 'Archivo Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 1px;
+  }
+
+  * {
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-width: thin;
+  }
+}

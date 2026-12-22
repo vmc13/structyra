@@ -41,7 +41,7 @@ Exceeding a limit is reported to the user, never silently truncated.
 These are targets, not measurements.
 
 - 10,000 buildings at 60 fps on a discrete GPU and 30 fps on integrated graphics, at 1080p.
-- City layout for 10,000 files under 1 second, off the main thread.
+- City layout for 10,000 files under 1 second, without blocking the interface.
 - Repository with 2,000 source files analysed in under 60 seconds, excluding queue time.
 - WCAG 2.2 AA for the interface; all inspection tasks possible by keyboard and without WebGL.
 - Runs with `docker compose up`, with no paid service.

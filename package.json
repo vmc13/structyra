@@ -10,14 +10,16 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "turbo run build --filter=@structyra/web^... --output-logs=errors-only && pnpm --filter @structyra/web dev",
+    "analyze": "turbo run build --filter=@structyra/worker --output-logs=errors-only && node apps/worker/dist/cli.js",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:boundaries": "depcruise packages --config .dependency-cruiser.mjs",
-    "check:licenses": "pnpm licenses list --prod --json | node scripts/check-licenses.mjs",
+    "check:boundaries": "depcruise apps packages --config .dependency-cruiser.mjs",
+    "check:licenses": "pnpm -r licenses list --prod --json | node scripts/check-licenses.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -34,6 +36,7 @@
     "@types/node": "^24.19.5",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",

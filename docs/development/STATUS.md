@@ -2,15 +2,21 @@
 
 Last updated: 2026-12-22
 
-**Current phase: 01 Repository Intelligence, in progress. Phase 00 is complete and its CI passed on GitHub.**
+**Current phase: 01 Repository Intelligence, in progress, with a first version of the Phase 02 city built early. Phase 00 is complete and its CI passed on GitHub.**
 
 ## Implemented
 
 - Monorepo with pnpm and Turborepo, strict TypeScript, ESLint, Prettier, commit hooks, package boundary check, licence check and a GitHub Actions workflow for Linux and Windows.
 - `@structyra/core`: repository path validation and locale-independent ordering, with tests.
 - `@structyra/git-integration`: GitHub URL validation, ref resolution, and reading one commit without a checkout, with size, count and time limits, cleanup, and tests against hostile repositories.
+- `@structyra/contracts`: validation of the snapshot document.
+- `@structyra/analyzer`: TypeScript and JavaScript symbols, complexity and dependencies with resolution status, rule and line.
+- `@structyra/graph-engine`: dependency index only. No cycles, paths or centrality yet.
+- `@structyra/city-engine`: deterministic city layout (ADR 0006).
+- `apps/worker`: a command line (`pnpm analyze <url>`). It is not a queue worker yet.
+- `apps/web` (`pnpm dev`): 3D city from a local snapshot, camera, search, selection, dependency lines, inspector, three lenses, and links to the source on GitHub.
 
-There is no application, analysis, API or city yet.
+Not built: import from the browser, Python, API, database, queue, isolated analysis process, 2D view, source viewer, cycle detection, share links.
 
 ## Decided by the owner on 2026-12-22
 
@@ -18,13 +24,25 @@ There is no application, analysis, API or city yet.
 - PostgreSQL as the queue backend, without Redis in the MVP (ADR 0004).
 - "Night survey" visual direction and street layout preference (ADR 0006).
 - The owner searched for the Structyra name and found it apparently free.
+- First city before the rest of Phase 01, so that it can be seen running early.
 
-## Next in Phase 01
+## Measured
 
-1. Core contracts: files, symbols, dependencies and metrics.
-2. TypeScript and JavaScript analyzer with fixtures.
-3. Python analyzer with fixtures.
-4. Graph metrics, then database, queue, worker and API.
+- Analysis of real repositories, including download: zod 5.7 s (534 code files), vite within 11 s (2,210).
+- 6,395 verified relative dependencies in zod, zustand, excalidraw and vite matched an independent check, with no difference. This is not the manual sample the PRD asks for.
+- Drawing one frame at 1920x1080 on Intel UHD integrated graphics, waiting for the GPU: median 13.4 ms for vite (2,210 buildings) and 15.6 ms for a synthetic city of 10,000 (worst 21.2 ms). Real frame rate was not measured, nor any discrete GPU.
+
+## Next
+
+1. Python analyzer with fixtures.
+2. Graph metrics and cycles.
+3. Database, queue, worker and API, then import from the browser.
+
+## Known limitations
+
+- Tree-sitter reports syntax errors in a few valid files (for example 4 of 528 in zod). The inspector warns about them. The cause has not been investigated.
+- One new file can still move other buildings noticeably in some cities (ADR 0006).
+- Without WebGL a message is shown and search and the inspector are meant to keep working. This was not tested in a browser without WebGL.
 
 ## Environment notes
 
@@ -33,5 +51,5 @@ There is no application, analysis, API or city yet.
 
 ## Unverified assumptions
 
-- Rendering and layout performance targets.
+- Real frame rate in a visible window, and performance on a discrete GPU.
 - BullMQ on PostgreSQL under sustained load or across database restarts.

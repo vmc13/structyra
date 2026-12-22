@@ -1,0 +1,92 @@
+import type { FileAnalysis, RepositoryPath } from '@structyra/core';
+import { describe, expect, it } from 'vitest';
+import { createCity, type Rect } from './index.js';
+
+const file = (path: string, codeLines = 100, symbolCount = 3): FileAnalysis => ({
+  path: path as RepositoryPath,
+  language: 'TypeScript',
+  codeLines,
+  syntax: {
+    complexity: 1,
+    hasErrors: false,
+    symbols: Array.from({ length: symbolCount }, (_, index) => ({
+      name: String(index),
+      kind: 'function' as const,
+      line: 1,
+      endLine: 1,
+      complexity: 1,
+    })),
+  },
+});
+
+/** Varied sizes and nesting without randomness, so that failures can be reproduced. */
+const sample = Array.from({ length: 400 }, (_, i) => {
+  const folders = [`pkg-${String(i % 7)}`, `area-${String(i % 5)}`, `deep-${String(i % 3)}`];
+  const directory = folders.slice(0, i % 4).join('/');
+  const name = `file-${String(i)}.ts`;
+  return file(directory === '' ? name : `${directory}/${name}`, (i * 37) % 2000, (i * 13) % 90);
+});
+
+const overlap = (a: Rect, b: Rect): boolean =>
+  Math.abs(a.x - b.x) < (a.width + b.width) / 2 - 1e-6 &&
+  Math.abs(a.z - b.z) < (a.depth + b.depth) / 2 - 1e-6;
+
+const contains = (outer: Rect, inner: Rect): boolean =>
+  Math.abs(outer.x - inner.x) <= (outer.width - inner.width) / 2 + 1e-6 &&
+  Math.abs(outer.z - inner.z) <= (outer.depth - inner.depth) / 2 + 1e-6;
+
+describe('createCity', () => {
+  const city = createCity(sample);
+  const plots = city.buildings.map(({ path, x, z, size }) => ({
+    path,
+    rect: { x, z, width: size, depth: size },
+  }));
+
+  it('gives every file one building and never overlaps buildings or sibling plates', () => {
+    expect(plots).toHaveLength(sample.length);
+    const parentOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), 0));
+    const siblings = Map.groupBy(
+      [...plots, ...city.districts.map(({ path, plate }) => ({ path, rect: plate }))].filter(
+        ({ path }) => path !== '',
+      ),
+      ({ path }) => parentOf(path),
+    );
+    const collisions = [...siblings.values()].flatMap((group) =>
+      group.flatMap((a, index) => group.slice(index + 1).filter((b) => overlap(a.rect, b.rect))),
+    );
+    expect(collisions).toEqual([]);
+  });
+
+  it('keeps files and subdirectories inside the plate of their directory', () => {
+    const plates = new Map(city.districts.map(({ path, plate }) => [path, plate]));
+    const parentOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), 0));
+    const children = [
+      ...plots,
+      ...city.districts.filter(({ path }) => path !== '').map((d) => ({ ...d, rect: d.plate })),
+    ];
+    const outside = children.filter(({ path, rect }) => {
+      const plate = plates.get(parentOf(path));
+      return plate === undefined || !contains(plate, rect);
+    });
+    expect(outside).toEqual([]);
+  });
+
+  it('does not depend on the order of the files', () => {
+    expect(JSON.stringify(createCity(sample.toReversed()))).toBe(JSON.stringify(city));
+  });
+
+  it('makes longer files taller and richer files wider', () => {
+    const [small, tall, wide] = createCity([
+      file('a.ts', 10, 1),
+      file('b.ts', 1000, 1),
+      file('c.ts', 10, 40),
+    ]).buildings;
+    expect(tall?.height).toBeGreaterThan(small?.height ?? Infinity);
+    expect(tall?.size).toBe(small?.size);
+    expect(wide?.size).toBeGreaterThan(small?.size ?? Infinity);
+  });
+
+  it('accepts an empty repository', () => {
+    expect(createCity([])).toMatchObject({ buildings: [], districts: [{ path: '' }] });
+  });
+});

@@ -21,4 +21,6 @@ A reduced Phase 07 pass is needed to publish the MVP after Phase 03.
 - **01**: Git reader spike, core contracts, TypeScript/JavaScript analyzer, Python analyzer, graph metrics, persistence and queue, API.
 - **02**: layout spike, renderer benchmark with synthetic data, city engine, interaction, visual polish.
 
+On 2026-12-22 the owner approved a change of order: a first version of the city, running on a local snapshot file, comes before Python, persistence, the queue and the API. The acceptance criteria of each phase stay the same.
+
 Core contracts come first. After that the analyzers, Git reader and graph engine can be built in parallel.

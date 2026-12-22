@@ -1,0 +1,102 @@
+import type { FileAnalysis, RepositoryPath, Snapshot } from '@structyra/core';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { LENSES } from './lenses.js';
+import { loadSnapshot } from './load-snapshot.js';
+import { messages } from './messages.js';
+import { useView } from './store.js';
+import { Inspector } from './ui/inspector.js';
+import { Search } from './ui/search.js';
+import { createWorld } from './world.js';
+
+const at = (path: string): RepositoryPath => path as RepositoryPath;
+
+const file = (path: string, complexity: number): FileAnalysis => ({
+  path: at(path),
+  language: 'TypeScript',
+  codeLines: 10,
+  syntax: { complexity, symbols: [], hasErrors: false },
+});
+
+const snapshot: Snapshot = {
+  schemaVersion: 1,
+  repository: { owner: 'octo', name: 'demo' },
+  commitSha: 'a'.repeat(40),
+  files: [
+    file('src/app.ts', 200),
+    file('src/app/util.ts', 1),
+    { path: 'main.go', language: 'Go', codeLines: 5 },
+  ],
+  dependencies: [
+    {
+      from: 'src/app.ts',
+      specifier: './app/util',
+      status: 'inferred',
+      targets: ['src/app/util.ts'],
+      kind: 'import',
+      typeOnly: false,
+      line: 3,
+      rule: 'relative',
+    },
+  ],
+  coverage: { unparsedFiles: 1, nonCodeFiles: 0, oversizedFiles: 0, computedImports: 0 },
+} as unknown as Snapshot;
+const world = createWorld(snapshot);
+
+beforeEach(() => {
+  useView.setState(useView.getInitialState(), true);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+it('finds a file with the keyboard, preferring matches in the file name', () => {
+  render(<Search files={snapshot.files} />);
+  const input = screen.getByRole('combobox');
+  fireEvent.change(input, { target: { value: 'APP' } });
+  expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+    'app.tssrc',
+    'util.tssrc/app',
+  ]);
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(useView.getState().selected).toBe('src/app/util.ts');
+});
+
+it('puts names that start with the query first', () => {
+  render(<Search files={[file('a/benchUtil.ts', 1), file('b/util.ts', 1)]} />);
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'util.ts' } });
+  expect(screen.getAllByRole('option')[0]?.textContent).toBe('util.tsb');
+});
+
+it('shows the status and the source line of each dependency', () => {
+  useView.setState({ selected: at('src/app.ts') });
+  render(<Inspector world={world} />);
+  expect(screen.getByText(messages.status.inferred)).toBeDefined();
+  expect(screen.getByText('line 3').getAttribute('href')).toBe(
+    `https://github.com/octo/demo/blob/${'a'.repeat(40)}/src/app.ts#L3`,
+  );
+  fireEvent.click(screen.getByText('util.ts'));
+  expect(useView.getState().selected).toBe('src/app/util.ts');
+});
+
+it('says when a language is not parsed instead of showing zeros', () => {
+  useView.setState({ selected: at('main.go') });
+  render(<Inspector world={world} />);
+  expect(screen.getByText(messages.languageNotParsed('Go'))).toBeDefined();
+  expect(screen.getAllByText('–')).toHaveLength(3);
+});
+
+it('only paints colours that the legend explains', () => {
+  for (const { legend, colorOf } of Object.values(LENSES)) {
+    const explained = legend.map(({ color }) => color);
+    for (const item of snapshot.files) expect(explained).toContain(colorOf(item, world));
+  }
+});
+
+it('treats the page fallback of the development server as a missing snapshot', async () => {
+  const page = new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } });
+  vi.stubGlobal('fetch', () => Promise.resolve(page));
+  expect(await loadSnapshot()).toEqual({ status: 'missing' });
+});

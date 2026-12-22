@@ -6,3 +6,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Snapshots written by `pnpm analyze`
+apps/web/public/local/
