@@ -61,10 +61,10 @@ if (x) walk();
       'a.tsx': 'export const View = () => <div>{ok && <b />}</div>;',
       'b.js': 'class A { run = () => {}; }\nconst B = class { go() {} };',
       'c.ts': 'function broken( {',
-      'd.py': '# comment\nx = 1\n',
+      'd.go': 'package main\n',
       'README.md': '# hi',
     });
-    expect(files.map(({ path }) => path)).toEqual(['a.tsx', 'b.js', 'c.ts', 'd.py']);
+    expect(files.map(({ path }) => path)).toEqual(['a.tsx', 'b.js', 'c.ts', 'd.go']);
     expect(otherFiles).toEqual(['README.md']);
     expect(files[0]?.syntax?.symbols).toMatchObject([{ name: 'View', complexity: 2 }]);
     expect(files[1]?.syntax?.symbols.map(({ name }) => name)).toEqual(['A', 'A.run', 'B', 'B.go']);
@@ -210,4 +210,130 @@ it('gives the same result whatever the order of the files', async () => {
   const files = { 'b.ts': "import './a';", 'a.ts': "import './b'; import './b';", 'Z.ts': '' };
   const reversed = Object.fromEntries(Object.entries(files).reverse());
   expect(JSON.stringify(await analyze(files))).toBe(JSON.stringify(await analyze(reversed)));
+});
+
+describe('Python', () => {
+  it('names functions, methods and classes and scores each one', async () => {
+    const { files } = await analyze({
+      'a.py': `"""Module
+docstring"""
+# comment
+class Shape:
+    '''One line.'''
+
+    @property
+    def area(self):
+        if self.a and self.b:
+            return [x for x in self.c if x]
+        elif self.d:
+            return 1
+
+    async def load(self):
+        def inner():
+            return 1 if self.a else 2
+        return inner
+
+def pick(k):
+    match k:
+        case 1:
+            return 1
+        case _:
+            return 2
+`,
+    });
+    const [file] = files;
+    expect(file?.codeLines).toBe(17);
+    expect(file?.syntax?.hasErrors).toBe(false);
+    expect(file?.syntax?.symbols).toEqual([
+      { name: 'Shape', kind: 'class', line: 4, endLine: 17 },
+      { name: 'Shape.area', kind: 'method', line: 8, endLine: 12, complexity: 6 },
+      { name: 'Shape.load', kind: 'method', line: 14, endLine: 17, complexity: 1 },
+      { name: 'inner', kind: 'function', line: 15, endLine: 16, complexity: 2 },
+      { name: 'pick', kind: 'function', line: 19, endLine: 24, complexity: 2 },
+    ]);
+  });
+
+  const project = {
+    'pyproject.toml': '',
+    'src/app/__init__.py': '',
+    'src/app/util.py': '',
+    'src/app/sub/__init__.py': '',
+    'src/app/sub/deep.py': '',
+    'src/app/types.py': '',
+    'tests/helpers.py': '',
+  };
+  const imports = async (source: string, from = 'src/app/main.py', files = project) => {
+    const { dependencies, coverage } = await analyze({ ...files, [from]: source });
+    return {
+      found: dependencies.map(({ specifier, status, targets }) => [specifier, status, ...targets]),
+      typeOnly: dependencies.map((dependency) => dependency.typeOnly),
+      computed: coverage.computedImports,
+    };
+  };
+
+  it.each([
+    ['from . import util', '.util', 'verified', 'src/app/util.py'],
+    ['from .util import x as y', '.util', 'verified', 'src/app/util.py'],
+    ['from .sub import thing', '.sub', 'verified', 'src/app/sub/__init__.py'],
+    ['from .sub import (\n  deep,\n)', '.sub.deep', 'verified', 'src/app/sub/deep.py'],
+    ['import app.sub.deep as d', 'app.sub.deep', 'inferred', 'src/app/sub/deep.py'],
+    ['from app.util import *', 'app.util', 'inferred', 'src/app/util.py'],
+    ['import_module("app.util")', 'app.util', 'inferred', 'src/app/util.py'],
+  ])('resolves %s', async (source, ...expected) => {
+    expect((await imports(source)).found).toEqual([expected]);
+  });
+
+  it.each([
+    ['from .missing import x', '.missing', 'unresolved'],
+    ['from ..... import x', '.....', 'unresolved'],
+    ['import app.missing', 'app.missing', 'unresolved'],
+    ['import types', 'types', 'external'],
+    ['import os.path', 'os.path', 'external'],
+    ['from __future__ import annotations', '__future__', 'external'],
+    ['import requests', 'requests', 'external'],
+  ])('does not locate %s', async (source, ...expected) => {
+    expect((await imports(source)).found).toEqual([expected]);
+  });
+
+  it('splits an import that takes both a module and a value', async () => {
+    expect((await imports('from .sub import deep, value')).found).toEqual([
+      ['.sub', 'verified', 'src/app/sub/__init__.py'],
+      ['.sub.deep', 'verified', 'src/app/sub/deep.py'],
+    ]);
+  });
+
+  it('finds packages under src and modules next to a script', async () => {
+    const { found } = await imports('import app\nimport helpers', 'tests/test_app.py');
+    expect(found).toEqual([
+      ['app', 'inferred', 'src/app/__init__.py'],
+      ['helpers', 'inferred', 'tests/helpers.py'],
+    ]);
+  });
+
+  it('reports every candidate when two projects hold the same package', async () => {
+    const files = { ...project, 'other/setup.py': '', 'other/app/__init__.py': '' };
+    expect((await imports('import app', 'tests/test_app.py', files)).found).toEqual([
+      ['app', 'ambiguous', 'src/app/__init__.py', 'other/app/__init__.py'],
+    ]);
+  });
+
+  it('does not mistake unrelated scripts for a package', async () => {
+    const files = { ...project, 'examples/one/setup.py': '', 'examples/one/build.py': '' };
+    const { found } = await imports('import build\nimport main.core', 'src/app/main.py', files);
+    expect(found).toEqual([
+      ['build', 'external'],
+      ['main.core', 'external'],
+    ]);
+  });
+
+  it('marks imports for type checking and counts computed ones', async () => {
+    const source = `if TYPE_CHECKING:
+    from .util import A
+else:
+    from .util import B
+import_module(name)
+import_module('.util', package)
+`;
+    expect(await imports(source)).toMatchObject({ typeOnly: [true, false], computed: 2 });
+  });
 });

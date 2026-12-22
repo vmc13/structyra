@@ -8,6 +8,7 @@ import type { Place, World } from '../world.js';
 const SEGMENTS = 20;
 const OUTGOING = '#6fc2ae';
 const INCOMING = '#ece5d6';
+const CYCLE = '#ee7f63';
 
 /** An arc between two roofs, as pairs of points. */
 function arc(from: Place, to: Place): Vector3[] {
@@ -56,12 +57,33 @@ function createBundles(world: World, selected: RepositoryPath): Bundle[] {
   );
 }
 
+/** The shortest cycle through the selected file, one arc for each reference. */
+function createCycleBundles(world: World, selected: RepositoryPath): Bundle[] {
+  const steps = world.cycles.shortestThrough(selected);
+  return [false, true]
+    .map((dashed) => ({
+      key: `cycle-${dashed ? 'dashed' : 'solid'}`,
+      color: CYCLE,
+      dashed,
+      points: steps
+        .filter(({ status }) => (status !== 'verified') === dashed)
+        .flatMap(({ from, targets: [target] }) => {
+          const start = world.places.get(from);
+          const end = target && world.places.get(target);
+          return start && end ? arc(start, end) : [];
+        }),
+    }))
+    .filter(({ points }) => points.length > 0);
+}
+
 export function DependencyLines({ world }: { world: World }) {
   const selected = useView((view) => view.selected);
-  const bundles = useMemo(
-    () => (selected === undefined ? [] : createBundles(world, selected)),
-    [world, selected],
-  );
+  const lens = useView((view) => view.lens);
+  const bundles = useMemo(() => {
+    if (selected === undefined) return [];
+    const isInCycle = lens === 'cycles' && world.cycles.groupOf(selected) !== undefined;
+    return isInCycle ? createCycleBundles(world, selected) : createBundles(world, selected);
+  }, [world, selected, lens]);
   return bundles.map(({ key, color, dashed, points }) => (
     <Line
       // Line geometry cannot grow in place, so each selection gets its own.

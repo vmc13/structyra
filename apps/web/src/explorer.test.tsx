@@ -5,9 +5,11 @@ import { LENSES } from './lenses.js';
 import { loadSnapshot } from './load-snapshot.js';
 import { messages } from './messages.js';
 import { useView } from './store.js';
+import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
+import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
-import { createWorld } from './world.js';
+import { createWorld, relatedFiles } from './world.js';
 
 const at = (path: string): RepositoryPath => path as RepositoryPath;
 
@@ -94,6 +96,37 @@ it('explains files that are not code', () => {
   render(<Inspector world={world} />);
   expect(screen.getByText(messages.notCode)).toBeDefined();
   expect(screen.queryByText(messages.linesOfCode)).toBeNull();
+});
+
+it('opens a cycle from the list and explains it', () => {
+  const [forward] = snapshot.dependencies;
+  if (forward === undefined) throw new Error('The fixture has a dependency');
+  const back = { ...forward, from: at('src/app/util.ts'), targets: [at('src/app.ts')], line: 7 };
+  const circular = createWorld({ ...snapshot, dependencies: [forward, back] });
+  useView.setState({ lens: 'cycles' });
+  render(
+    <>
+      <CycleList world={circular} />
+      <Inspector world={circular} />
+    </>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: '2 files src/app.ts' }));
+  expect(useView.getState().selected).toBe('src/app.ts');
+  expect(screen.getByText(messages.cycleExplanation(2))).toBeDefined();
+  expect(screen.getAllByText('line 7').length).toBeGreaterThan(0);
+  expect(relatedFiles(circular, at('src/app.ts'), true)?.size).toBe(2);
+});
+
+it('remembers that the lens panel was collapsed', () => {
+  localStorage.clear();
+  const { container, unmount } = render(<LensPanel>text</LensPanel>);
+  const panel = container.querySelector('details');
+  expect(panel?.open).toBe(true);
+  if (panel) panel.open = false;
+  fireEvent(panel ?? container, new Event('toggle'));
+  unmount();
+  render(<LensPanel>text</LensPanel>);
+  expect(document.querySelector('details')?.open).toBe(false);
 });
 
 it('only paints colours that the legend explains', () => {

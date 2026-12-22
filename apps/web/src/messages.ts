@@ -23,13 +23,27 @@ export const messages = {
   trees: (count: number) => `${plural(count, 'tree')}: files that are not code`,
   oversizedFiles: (count: number) => `${plural(count, 'code file')} too large to analyse`,
   lens: 'Colour by',
-  lenses: { language: 'Language', complexity: 'Complexity', coupling: 'Connections' },
+  lenses: {
+    language: 'Language',
+    complexity: 'Complexity',
+    coupling: 'Connections',
+    cycles: 'Cycles',
+  },
   lensHints: {
     language: 'Colour marks the languages Structyra parses.',
     complexity: 'Functions plus decision points in each file.',
     coupling: 'Repository files each file uses or is used by.',
+    cycles:
+      'Files that depend on each other in a circle. Type-only and ambiguous imports are left out.',
   },
   notParsed: 'Not parsed yet',
+  inCycle: 'In a cycle',
+  notInCycle: 'Not in a cycle',
+  noCycles: 'No cycles found',
+  cycleGroup: (count: number) => plural(count, 'file'),
+  shortestCycle: 'Shortest cycle',
+  cycleExplanation: (count: number) =>
+    `One of ${number.format(count)} files that all depend on each other. Starting here, each file uses the next:`,
   encoding: [
     'Height follows lines of code, on a square root scale. Width follows declared symbols, up to a limit.',
     `Houses have up to ${number.format(HOUSE_MAX_LINES)} lines of code, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,

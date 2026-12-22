@@ -1,5 +1,5 @@
 import type { Dependency, DependencyStatus, RepositoryPath } from '@structyra/core';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { messages } from '../messages.js';
 import { useView } from '../store.js';
 import { sourceUrl, splitPath, type World } from '../world.js';
@@ -160,6 +160,8 @@ function Details({ world, path }: { world: World; path: RepositoryPath }) {
   const outgoing = dependencies.outgoing(path);
   const incoming = dependencies.incoming(path);
   const symbols = file?.syntax?.symbols ?? [];
+  const cycle = useMemo(() => world.cycles.shortestThrough(path), [world, path]);
+  const cycleSize = world.cycles.groupOf(path)?.length ?? 0;
 
   return (
     <aside
@@ -208,6 +210,12 @@ function Details({ world, path }: { world: World; path: RepositoryPath }) {
         {messages.openSource}
       </a>
 
+      {cycle.length > 0 && (
+        <Section title={messages.shortestCycle} count={cycle.length}>
+          <p className="text-xs text-muted">{messages.cycleExplanation(cycleSize)}</p>
+          <ReferenceList world={world} dependencies={cycle} endsOf={({ targets }) => targets} />
+        </Section>
+      )}
       {file && (
         <Section title={messages.uses} count={outgoing.length}>
           <ReferenceList world={world} dependencies={outgoing} endsOf={({ targets }) => targets} />

@@ -93,7 +93,10 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
   }, [buildings]);
 
   // Files related to the selection keep their colour and everything else steps back.
-  const related = useMemo(() => relatedFiles(world, selected), [world, selected]);
+  const related = useMemo(
+    () => relatedFiles(world, selected, lens === 'cycles'),
+    [world, selected, lens],
+  );
 
   useEffect(() => {
     const current = mesh.current;

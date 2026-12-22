@@ -7,11 +7,14 @@ import {
 } from '@structyra/core';
 import { countCodeLines } from './code-lines.js';
 import { extensionOf, languageOf } from './languages.js';
-import { createTypeScriptParsers, type ModuleReference } from './parse-typescript.js';
+import { createPythonParsers } from './parse-python.js';
+import { createTypeScriptParsers } from './parse-typescript.js';
+import type { ModuleReference } from './parser.js';
+import { createPythonResolver } from './resolve-python.js';
 import { createModuleResolver } from './resolve-typescript.js';
 
 /** Raise this whenever the same source would produce a different analysis. */
-export const ANALYZER_VERSION = '2';
+export const ANALYZER_VERSION = '3';
 
 const RESOLUTION_CONFIG = /(?:^|\/)(?:package\.json|[^/]*[jt]sconfig[^/]*\.json)$/;
 
@@ -30,7 +33,7 @@ export interface RepositoryAnalyzer {
 export async function createRepositoryAnalyzer(
   paths: readonly RepositoryPath[],
 ): Promise<RepositoryAnalyzer> {
-  const parsers = await createTypeScriptParsers();
+  const parsers = new Map([...(await createTypeScriptParsers()), ...(await createPythonParsers())]);
   const decoder = new TextDecoder();
   const configurationFiles = new Map<RepositoryPath, string>();
   const files: FileAnalysis[] = [];
@@ -64,12 +67,15 @@ export async function createRepositoryAnalyzer(
 
     finish() {
       const resolve = createModuleResolver(paths, configurationFiles);
+      const resolvePython = createPythonResolver(paths);
       files.sort((a, b) => compareCodeUnits(a.path, b.path));
       const dependencies = references
-        .map((reference): Dependency => ({
-          ...reference,
-          ...resolve(reference.from, reference.specifier),
-        }))
+        .flatMap(({ names, ...reference }): Dependency[] => {
+          const { from, specifier } = reference;
+          return languageOf(from) === 'Python'
+            ? resolvePython(from, specifier, names).map((found) => ({ ...reference, ...found }))
+            : [{ ...reference, ...resolve(from, specifier) }];
+        })
         .sort((a, b) => compareCodeUnits(a.from, b.from) || a.line - b.line);
       return {
         analyzerVersion: ANALYZER_VERSION,

@@ -2,7 +2,7 @@ import type { FileAnalysis } from '@structyra/core';
 import { messages } from './messages.js';
 import type { World } from './world.js';
 
-export type LensId = 'language' | 'complexity' | 'coupling';
+export type LensId = 'language' | 'complexity' | 'coupling' | 'cycles';
 
 export interface LegendEntry {
   readonly label: string;
@@ -46,6 +46,9 @@ function rampLegend(limits: Limits): LegendEntry[] {
   });
 }
 
+const IN_CYCLE = '#ee7f63';
+const NOT_IN_CYCLE = '#33597a';
+
 const COMPLEXITY: Limits = [10, 25, 60, 150];
 const COUPLING: Limits = [2, 5, 12, 30];
 const notParsed: LegendEntry = { label: messages.notParsed, color: NEUTRAL };
@@ -53,13 +56,7 @@ const notParsed: LegendEntry = { label: messages.notParsed, color: NEUTRAL };
 export const LENSES: Readonly<Record<LensId, Lens>> = {
   language: {
     id: 'language',
-    legend: [
-      ...Object.entries(LANGUAGES)
-        // Python appears here once the analyzer supports it.
-        .filter(([label]) => label !== 'Python')
-        .map(([label, color]) => ({ label, color })),
-      notParsed,
-    ],
+    legend: [...Object.entries(LANGUAGES).map(([label, color]) => ({ label, color })), notParsed],
     colorOf: (file) => (file.syntax && LANGUAGES[file.language]) ?? NEUTRAL,
   },
   complexity: {
@@ -74,5 +71,17 @@ export const LENSES: Readonly<Record<LensId, Lens>> = {
       file.syntax
         ? rampColor(dependencies.fanIn(file.path) + dependencies.fanOut(file.path), COUPLING)
         : NEUTRAL,
+  },
+  cycles: {
+    id: 'cycles',
+    legend: [
+      { label: messages.inCycle, color: IN_CYCLE },
+      { label: messages.notInCycle, color: NOT_IN_CYCLE },
+      notParsed,
+    ],
+    colorOf: (file, { cycles }) => {
+      if (cycles.groupOf(file.path) !== undefined) return IN_CYCLE;
+      return file.syntax ? NOT_IN_CYCLE : NEUTRAL;
+    },
   },
 };

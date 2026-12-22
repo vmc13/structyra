@@ -10,13 +10,13 @@ Last updated: 2026-12-22
 - `@structyra/core`: repository path validation and locale-independent ordering, with tests.
 - `@structyra/git-integration`: GitHub URL validation, ref resolution, and reading one commit without a checkout, with size, count and time limits, cleanup, and tests against hostile repositories.
 - `@structyra/contracts`: validation of the snapshot document.
-- `@structyra/analyzer`: TypeScript and JavaScript symbols, complexity and dependencies with resolution status, rule and line.
-- `@structyra/graph-engine`: dependency index only. No cycles, paths or centrality yet.
+- `@structyra/analyzer`: TypeScript, JavaScript and Python symbols, complexity and dependencies with resolution status, rule and line.
+- `@structyra/graph-engine`: dependency index and dependency cycles (ADR 0009). No paths or centrality yet.
 - `@structyra/city-engine`: deterministic city layout (ADR 0006).
 - `apps/worker`: a command line (`pnpm analyze <url>`). It is not a queue worker yet.
-- `apps/web` (`pnpm dev`): 3D city from a local snapshot, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, three lenses, and links to the source on GitHub.
+- `apps/web` (`pnpm dev`): 3D city from a local snapshot, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, four lenses, dependency cycles, and links to the source on GitHub.
 
-Not built: import from the browser, Python, API, database, queue, isolated analysis process, 2D view, source viewer, cycle detection, share links.
+Not built: import from the browser, API, database, queue, isolated analysis process, 2D view, source viewer, share links.
 
 ## Decided by the owner on 2026-12-22
 
@@ -31,16 +31,18 @@ Not built: import from the browser, Python, API, database, queue, isolated analy
 
 - Analysis of real repositories, including download: zod 5.7 s (534 code files), vite within 11 s (2,210).
 - 6,395 verified relative dependencies in zod, zustand, excalidraw and vite matched an independent check, with no difference. This is not the manual sample the PRD asks for.
+- Python, including download: Flask 3.1 s (108 code files), Poetry 10.4 s (481), Django 15.0 s (3,471), with other analyses running at the same time. Every import statement and 49,690 symbols matched CPython's own parser (ADR 0008). The targets of absolute imports were not checked independently.
 - Drawing one frame of a synthetic city of 10,000 buildings and 4,265 trees on Intel UHD integrated graphics, waiting for the GPU, with streets, windows and scenery: median 19 ms and worst 23.5 ms at 2400x1350 with the page visible. Another run at 1920x1080 with the page hidden and the graphics card shared gave about 30 ms. Real frame rate was not measured, nor any discrete GPU.
 
 ## Next
 
-1. Python analyzer with fixtures.
-2. Graph metrics and cycles.
-3. Database, queue, worker and API, then import from the browser.
+1. Remaining graph metrics: instability, reachability and paths.
+2. Database, queue, worker and API, then import from the browser.
 
 ## Known limitations
 
+- Cycles include imports written inside functions, and TypeScript imports used only for types without the `type` keyword (ADR 0009).
+- Python imports are resolved from file names alone. ADR 0008 lists the gaps.
 - Tree-sitter reports syntax errors in a few valid files (for example 4 of 528 in zod). The inspector warns about them. The cause has not been investigated.
 - Every file that is not code is one tree, without a limit. Repositories with tens of thousands of them were not tested.
 - One new file can still move other buildings noticeably in some cities (ADR 0006).

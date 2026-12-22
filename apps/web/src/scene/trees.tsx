@@ -23,8 +23,12 @@ export function Trees({ world }: { world: World }) {
   const invalidate = useThree((state) => state.invalidate);
   const geometry = useMemo(() => createTreeGeometry(), []);
   const selected = useView((view) => view.selected);
+  const lens = useView((view) => view.lens);
   const hovered = useView((view) => view.hovered);
-  const related = useMemo(() => relatedFiles(world, selected), [world, selected]);
+  const related = useMemo(
+    () => relatedFiles(world, selected, lens === 'cycles'),
+    [world, selected, lens],
+  );
   const { trees } = world.city;
 
   useLayoutEffect(() => {

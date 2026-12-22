@@ -3,6 +3,7 @@ import type { LoadResult } from './load-snapshot.js';
 import { messages } from './messages.js';
 import { CityScene } from './scene/city-scene.js';
 import { useView } from './store.js';
+import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
 import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
@@ -58,6 +59,7 @@ function Explorer({ world }: { world: World }) {
         <Search files={[...world.places.keys()]} />
       </header>
       <LensPanel>
+        <CycleList world={world} />
         <p>{messages.coverage(located.length, internal.length)}</p>
         <p>{messages.trees(otherFiles.length)}</p>
         {coverage.oversizedFiles > 0 && <p>{messages.oversizedFiles(coverage.oversizedFiles)}</p>}

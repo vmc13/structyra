@@ -7,7 +7,10 @@ export type DependencyKind = 'import' | 're-export' | 'dynamic-import' | 'requir
 /** One reference from a file to a module, exactly as the static analysis understood it. */
 export interface Dependency {
   readonly from: RepositoryPath;
-  /** As written in the source. */
+  /**
+   * As written in the source. For `from a import b` in Python it is `a`, or `a.b` when `b` is a
+   * module of its own.
+   */
   readonly specifier: string;
   readonly status: DependencyStatus;
   /** One path when verified or inferred, several when ambiguous, none otherwise. */

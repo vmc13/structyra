@@ -1,6 +1,11 @@
 import { createCity, type City } from '@structyra/city-engine';
 import type { FileAnalysis, RepositoryPath, Snapshot } from '@structyra/core';
-import { createDependencyIndex, type DependencyIndex } from '@structyra/graph-engine';
+import {
+  createDependencyCycles,
+  createDependencyIndex,
+  type DependencyCycles,
+  type DependencyIndex,
+} from '@structyra/graph-engine';
 
 /** Where a file stands: a building, or a tree when it is not code. */
 export interface Place {
@@ -15,6 +20,7 @@ export interface World {
   readonly snapshot: Snapshot;
   readonly city: City;
   readonly dependencies: DependencyIndex;
+  readonly cycles: DependencyCycles;
   readonly files: ReadonlyMap<RepositoryPath, FileAnalysis>;
   readonly places: ReadonlyMap<RepositoryPath, Place>;
 }
@@ -25,17 +31,24 @@ export function createWorld(snapshot: Snapshot): World {
     snapshot,
     city,
     dependencies: createDependencyIndex(snapshot.dependencies),
+    cycles: createDependencyCycles(snapshot.dependencies),
     files: new Map(snapshot.files.map((file) => [file.path, file])),
     places: new Map([...city.buildings, ...city.trees].map((place) => [place.path, place])),
   };
 }
 
-/** The selected file and every file it uses or is used by. */
+/**
+ * The selected file and every file it uses or is used by. When looking at cycles, the files of its
+ * group instead.
+ */
 export function relatedFiles(
-  { dependencies }: World,
+  { dependencies, cycles }: World,
   selected: RepositoryPath | undefined,
+  showsCycles: boolean,
 ): ReadonlySet<RepositoryPath> | undefined {
   if (selected === undefined) return undefined;
+  const group = showsCycles ? cycles.groupOf(selected) : undefined;
+  if (group !== undefined) return new Set(group);
   return new Set([
     selected,
     ...dependencies.outgoing(selected).flatMap(({ targets }) => targets),

@@ -4,7 +4,7 @@
 
 Structyra turns Git repositories into explorable 3D worlds where every building and line is traceable to a fact in the code.
 
-> **Status: early preview.** You can analyse a public TypeScript or JavaScript repository on your computer and explore it as a 3D city. There is no server, import screen or Python support yet. See [STATUS](docs/development/STATUS.md) for exactly what exists.
+> **Status: early preview.** You can analyse a public TypeScript, JavaScript or Python repository on your computer and explore it as a 3D city. There is no server or import screen yet. See [STATUS](docs/development/STATUS.md) for exactly what exists.
 
 ## Try it
 

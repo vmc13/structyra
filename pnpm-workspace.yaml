@@ -5,4 +5,5 @@ packages:
 # Install scripts stay off. The grammar packages would build native bindings we do not use.
 allowBuilds:
   tree-sitter-javascript: false
+  tree-sitter-python: false
   tree-sitter-typescript: false

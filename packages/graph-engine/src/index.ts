@@ -1,5 +1,7 @@
 import type { Dependency, RepositoryPath } from '@structyra/core';
 
+export { createDependencyCycles, type DependencyCycles } from './cycles.js';
+
 export interface DependencyIndex {
   /** Every reference written in the file, including external and unresolved ones. */
   outgoing(path: RepositoryPath): readonly Dependency[];
