@@ -1,3 +1,5 @@
+import { BLOCK_MAX_LINES, HOUSE_MAX_LINES } from '@structyra/city-engine';
+
 /** Every string shown to people, in one place so it can be translated later. */
 const number = new Intl.NumberFormat('en');
 const plural = (count: number, one: string, many = `${one}s`): string =>
@@ -27,8 +29,13 @@ export const messages = {
     coupling: 'Repository files each file uses or is used by.',
   },
   notParsed: 'Not parsed yet',
-  encoding:
+  encoding: [
     'Height follows lines of code, on a square root scale. Width follows declared symbols, up to a limit.',
+    `Houses have up to ${number.format(HOUSE_MAX_LINES)} lines of code, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,
+    'The more files use a file, the more of its windows are lit.',
+    'Hills and sky are only scenery.',
+  ],
+  encodingTitle: 'How to read the city',
   linesOfCode: 'Lines of code',
   complexity: 'Complexity',
   usedBy: 'Used by',

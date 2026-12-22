@@ -13,6 +13,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 - Static analysis of TypeScript and JavaScript: symbols, complexity and dependencies, each with its resolution status and source line.
 - `pnpm analyze <url>` to analyse a public GitHub repository into a local snapshot.
 - First 3D city (`pnpm dev`): buildings, districts, camera, search, selection, dependency lines, a file inspector, and lenses for language, complexity and connections.
+- Buildings look like houses, blocks and towers according to their lines of code, and their lit windows show how many files use them.
+- Scenery around the city: hills with contour lines, a sky after sunset and stars.
 
 ### Fixed
 

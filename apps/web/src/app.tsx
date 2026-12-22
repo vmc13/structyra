@@ -46,7 +46,7 @@ function Explorer({ world }: { world: World }) {
         <CityScene world={world} />
       </main>
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-x-4 gap-y-2 p-4 max-sm:flex-col *:pointer-events-auto">
-        <div className="min-w-0">
+        <div className="max-w-full min-w-0 rounded-xs bg-ground/85 px-3 py-1.5">
           <h1 className="truncate text-lg leading-tight font-semibold">
             {repository.owner}/{repository.name}
           </h1>

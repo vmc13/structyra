@@ -24,10 +24,16 @@ Typography: Archivo for the interface, JetBrains Mono for code and figures, both
 ## Encoding rules
 
 - Height is lines of code on a square-root scale. The legend states the scale and the inspector gives the exact number.
+- Shape is lines of code in three steps: houses up to 60, blocks up to 400, towers above. Every shape ends exactly at the building height.
+- Lit windows show how many files use this one, on a square root scale that is full at 30. Which windows are lit has no meaning. Windows go dark while an unrelated building is selected.
 - Footprint is the number of declared symbols, within fixed limits.
 - Colour depends on the active lens, with one lens at a time and its legend always visible.
 - Dependency status uses line style as well as colour: solid is verified, dashed is inferred, a fork is ambiguous, a broken stub is unresolved.
 - Colour is never the only carrier of meaning.
+
+## Scenery
+
+The city stands in a valley with low hills, drawn with contour lines like a survey map, under a sky just after sunset. The scenery is the same for every repository, carries no data and never enters the city. The legend says so.
 
 ## Layout of the screen
 

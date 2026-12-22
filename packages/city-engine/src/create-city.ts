@@ -1,5 +1,13 @@
 import { compareCodeUnits, type FileAnalysis } from '@structyra/core';
-import { LAYOUT_VERSION, type Building, type City, type District } from './city.js';
+import {
+  BLOCK_MAX_LINES,
+  HOUSE_MAX_LINES,
+  LAYOUT_VERSION,
+  type Building,
+  type BuildingKind,
+  type City,
+  type District,
+} from './city.js';
 import { pack, type Packing, type Size } from './pack.js';
 
 const PLOT_GAP = 0.8;
@@ -34,6 +42,11 @@ function footprint(file: FileAnalysis): number {
 
 function buildingHeight(file: FileAnalysis): number {
   return 0.4 + 0.42 * Math.sqrt(file.codeLines);
+}
+
+function buildingKind({ codeLines }: FileAnalysis): BuildingKind {
+  if (codeLines <= HOUSE_MAX_LINES) return 'house';
+  return codeLines <= BLOCK_MAX_LINES ? 'block' : 'tower';
 }
 
 /** Streets get narrower as directories nest. */
@@ -108,6 +121,7 @@ export function createCity(files: readonly FileAnalysis[]): City {
         const { file, width: size } = plot.item;
         buildings.push({
           path: file.path,
+          kind: buildingKind(file),
           x: itemLeft + plot.x + size / 2,
           z: itemBack + plot.z + size / 2,
           elevation,

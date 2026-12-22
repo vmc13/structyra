@@ -1,7 +1,7 @@
 import type { RepositoryPath } from '@structyra/core';
 
 /** Raise this whenever the same snapshot would produce a different city. */
-export const LAYOUT_VERSION = '1';
+export const LAYOUT_VERSION = '2';
 
 /** Axis-aligned ground area. `x` and `z` are its centre. */
 export interface Rect {
@@ -11,8 +11,17 @@ export interface Rect {
   readonly depth: number;
 }
 
+/** Files up to this many lines of code are houses. */
+export const HOUSE_MAX_LINES = 60;
+/** Files up to this many lines of code are blocks. Longer ones are towers. */
+export const BLOCK_MAX_LINES = 400;
+
+/** Shape of a building, decided only by the lines of code. */
+export type BuildingKind = 'house' | 'block' | 'tower';
+
 export interface Building {
   readonly path: RepositoryPath;
+  readonly kind: BuildingKind;
   readonly x: number;
   readonly z: number;
   /** Height of the ground it stands on. */

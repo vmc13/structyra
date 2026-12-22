@@ -89,4 +89,17 @@ describe('createCity', () => {
   it('accepts an empty repository', () => {
     expect(createCity([])).toMatchObject({ buildings: [], districts: [{ path: '' }] });
   });
+
+  it('shapes buildings by lines of code, including the limits', () => {
+    const lines = [0, 60, 61, 400, 401];
+    const { buildings } = createCity(lines.map((count) => file(`${String(count)}.ts`, count)));
+    const kinds = new Map(buildings.map(({ path, kind }) => [path as string, kind]));
+    expect(lines.map((count) => kinds.get(`${String(count)}.ts`))).toEqual([
+      'house',
+      'house',
+      'block',
+      'block',
+      'tower',
+    ]);
+  });
 });

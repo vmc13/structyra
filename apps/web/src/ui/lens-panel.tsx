@@ -11,7 +11,7 @@ export function LensPanel({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label={messages.lens}
-      className="absolute bottom-4 left-4 flex w-60 flex-col gap-3 rounded-xs bg-surface/95 p-3 max-sm:right-4 max-sm:w-auto"
+      className="absolute bottom-4 left-4 flex max-h-[calc(100%-6rem)] w-60 overflow-y-auto flex-col gap-3 rounded-xs bg-surface/95 p-3 max-sm:right-4 max-sm:w-auto"
     >
       <fieldset className="max-sm:flex max-sm:flex-wrap">
         <legend className="mb-1.5 text-muted">{messages.lens}</legend>
@@ -46,8 +46,15 @@ export function LensPanel({ children }: { children: ReactNode }) {
         </ul>
       </div>
 
-      <div className="grid gap-1 border-t border-line pt-2 text-xs text-muted max-sm:hidden">
-        <p>{messages.encoding}</p>
+      <div className="grid gap-1 border-t border-line pt-2 text-xs text-muted">
+        <details>
+          <summary className="cursor-pointer text-text">{messages.encodingTitle}</summary>
+          <ul className="mt-1 grid gap-1">
+            {messages.encoding.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </details>
         {children}
       </div>
       <button

@@ -18,7 +18,7 @@ Tagline: _Your code is a world. Explore it._
 
 - **Never execute analysed code.** No installs, builds, hooks, submodules or repository-supplied Git config. Never check out a working tree. See the threat model in `docs/architecture/ARCHITECTURE.md`.
 - **Never present unfinished work as finished.** No fake features or placeholder screens. Docs separate implemented, proposed and future.
-- **Every visual element maps to a code fact** and the UI can explain the mapping.
+- **Every visual element of the city maps to a code fact** and the UI can explain the mapping. Scenery is allowed only outside the edge of the city, and the UI says it carries no data.
 - **Every dependency carries its resolution status.** Never show a guess as a fact.
 - **Engines are pure and deterministic.** No I/O, clock, `Math.random` or locale-dependent sorting in `core`, `graph-engine`, `city-engine`, `simulation-engine` or `game-engine`.
 - **No business rules in `apps/web`.** It renders what the engines return.

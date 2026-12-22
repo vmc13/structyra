@@ -8,14 +8,15 @@ import { Buildings } from './buildings.js';
 import { DependencyLines } from './dependency-lines.js';
 import { Districts } from './districts.js';
 import { LabelLayer, LabelProjector } from './labels.js';
+import { Landscape } from './landscape.js';
 import { prefersReducedMotion } from './motion.js';
 import { SelectionBeacon } from './selection-beacon.js';
 
-const GROUND = '#11191b';
-
-const FIELD_OF_VIEW = 38;
+const FIELD_OF_VIEW = 40;
 /** Unit vector from the city towards the opening viewpoint. */
-const VIEW_DIRECTION = [0.36, 0.6, 0.714];
+const VIEW_DIRECTION = [0.42, 0.34, 0.841];
+/** Looking slightly above the city leaves room for the horizon. Relative to the distance. */
+const HORIZON_LIFT = 0.09;
 
 function Camera({ world }: { world: World }) {
   const controls = useRef<ComponentRef<typeof CameraControls>>(null);
@@ -41,9 +42,9 @@ function Camera({ world }: { world: World }) {
       // Far enough for the whole ground to fit the narrower side of the window.
       const radius = Math.hypot(width, depth) / 2;
       const narrow = Math.min(1, getSize().width / getSize().height);
-      const distance = (radius * 0.76) / Math.sin((FIELD_OF_VIEW / 2) * (Math.PI / 180)) / narrow;
+      const distance = (radius * 0.68) / Math.sin((FIELD_OF_VIEW / 2) * (Math.PI / 180)) / narrow;
       const [x, y, z] = VIEW_DIRECTION.map((axis) => axis * distance) as [number, number, number];
-      void camera.setLookAt(x, y, z, 0, 0, 0, animate);
+      void camera.setLookAt(x, y, z, 0, distance * HORIZON_LIFT, 0, animate);
     }
   }, [destination, world, width, depth, getSize]);
 
@@ -72,7 +73,7 @@ export function CityScene({ world }: { world: World }) {
         frameloop="demand"
         shadows="percentage"
         dpr={[1, 2]}
-        camera={{ fov: FIELD_OF_VIEW, near: 1, far: span * 8 }}
+        camera={{ fov: FIELD_OF_VIEW, near: 1, far: span * 16 }}
         fallback={<p className="grid h-full place-items-center">{messages.noWebGl}</p>}
         onCreated={({ gl }) => {
           // Nothing moves after the city has risen, so shadows are drawn only until then.
@@ -83,7 +84,7 @@ export function CityScene({ world }: { world: World }) {
           select(undefined);
         }}
       >
-        <color attach="background" args={[GROUND]} />
+        <Landscape span={span} />
         <hemisphereLight args={['#dfe9ea', '#1a2224', 1.5]} />
         <directionalLight
           position={[-span * 0.45, span * 0.7, span * 0.3]}

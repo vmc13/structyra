@@ -14,7 +14,7 @@ Last updated: 2026-12-22
 - `@structyra/graph-engine`: dependency index only. No cycles, paths or centrality yet.
 - `@structyra/city-engine`: deterministic city layout (ADR 0006).
 - `apps/worker`: a command line (`pnpm analyze <url>`). It is not a queue worker yet.
-- `apps/web` (`pnpm dev`): 3D city from a local snapshot, camera, search, selection, dependency lines, inspector, three lenses, and links to the source on GitHub.
+- `apps/web` (`pnpm dev`): 3D city from a local snapshot, with houses, blocks and towers, lit windows and surrounding scenery, camera, search, selection, dependency lines, inspector, three lenses, and links to the source on GitHub.
 
 Not built: import from the browser, Python, API, database, queue, isolated analysis process, 2D view, source viewer, cycle detection, share links.
 
@@ -25,12 +25,13 @@ Not built: import from the browser, Python, API, database, queue, isolated analy
 - "Night survey" visual direction and street layout preference (ADR 0006).
 - The owner searched for the Structyra name and found it apparently free.
 - First city before the rest of Phase 01, so that it can be seen running early.
+- Buildings that look like buildings, and scenery around the city.
 
 ## Measured
 
 - Analysis of real repositories, including download: zod 5.7 s (534 code files), vite within 11 s (2,210).
 - 6,395 verified relative dependencies in zod, zustand, excalidraw and vite matched an independent check, with no difference. This is not the manual sample the PRD asks for.
-- Drawing one frame at 1920x1080 on Intel UHD integrated graphics, waiting for the GPU: median 13.4 ms for vite (2,210 buildings) and 15.6 ms for a synthetic city of 10,000 (worst 21.2 ms). Real frame rate was not measured, nor any discrete GPU.
+- Drawing one frame of a synthetic city of 10,000 buildings on Intel UHD integrated graphics, waiting for the GPU, with windows and scenery: median 17.7 ms and worst 26.8 ms at 2400x1350. Real frame rate was not measured, nor any discrete GPU.
 
 ## Next
 
