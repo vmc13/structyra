@@ -33,7 +33,8 @@ Typography: Archivo for the interface, JetBrains Mono for code and figures, both
 - People are functions and classes in the files directly in a folder: one for up to 10, and at most 6.
 - Street lamps, paving, wall and roof textures, and the colours of cars, clothes and windows carry no data. The legend says so.
 - Footprint is the number of declared symbols, within fixed limits.
-- Colour depends on the active lens, with one lens at a time and its legend always visible.
+- Colour depends on the active lens, with one lens at a time. Its legend is in the same panel.
+- A second legend names everything on the screen, with a small drawing and what it stands for. It starts open on wide screens, can be collapsed, and moves beside the inspector, closed at first, or hides when there is no room.
 - Dependency status uses line style as well as colour: solid is verified, dashed is inferred, a fork is ambiguous, a broken stub is unresolved.
 - Colour is never the only carrier of meaning.
 

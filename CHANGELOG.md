@@ -18,6 +18,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 - Links that restore the selected file, the lens and the open code, with a button to copy them.
 - 2D map of the same city, for the keyboard, small devices and browsers without WebGL (ADR 0012), and a lens for lines of code.
 - Moving cars and people: dependencies between folders, and functions and classes. They can be switched off.
+- A legend with drawings that says what buildings, streets, trees, cars and everything else stand for, in 3D and on the map.
 - `pnpm analyze <url>` to analyse a public GitHub repository into a local snapshot.
 - First 3D city (`pnpm dev`): buildings, districts, camera, search, selection, dependency lines, a file inspector, and lenses for language, complexity and connections.
 - Buildings look like houses, blocks and towers according to their lines of code, and their lit windows show how many files use them.

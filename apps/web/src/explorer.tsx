@@ -6,6 +6,7 @@ import { CopyLink } from './ui/copy-link.js';
 import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
 import { SourceViewer } from './ui/source-viewer.js';
+import { Legend } from './ui/legend.js';
 import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
 import { syncViewWithAddress } from './view-link.js';
@@ -77,6 +78,7 @@ export function Explorer({ world, isShared = false }: { world: World; isShared?:
         </div>
         <Search files={[...world.places.keys()]} />
       </header>
+      <Legend />
       <LensPanel>
         <CycleList world={world} />
         <p>{messages.coverage(located.length, internal.length)}</p>

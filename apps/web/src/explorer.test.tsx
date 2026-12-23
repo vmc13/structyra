@@ -7,6 +7,7 @@ import { messages } from './messages.js';
 import { useView } from './store.js';
 import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
+import { Legend } from './ui/legend.js';
 import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
 import { createWorld, relatedFiles } from './world.js';
@@ -126,6 +127,17 @@ it('remembers that the lens panel was collapsed', () => {
   unmount();
   render(<LensPanel>text</LensPanel>);
   expect(document.querySelector('details')?.open).toBe(false);
+});
+
+it('explains only what is on the screen', () => {
+  useView.setState({ mode: 'city' });
+  const { rerender } = render(<Legend />);
+  expect(screen.getByText('Building')).toBeDefined();
+  expect(screen.getByText('Car')).toBeDefined();
+  useView.setState({ mode: 'map' });
+  rerender(<Legend />);
+  expect(screen.getByText('Square')).toBeDefined();
+  expect(screen.queryByText('Car')).toBeNull();
 });
 
 it('only paints colours that the legend explains', () => {

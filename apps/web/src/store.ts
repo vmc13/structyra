@@ -25,7 +25,6 @@ export interface ViewState {
   readonly hover: (path: RepositoryPath | undefined) => void;
   readonly setLens: (lens: LensId) => void;
   /** Remembered for the next visit. */
-  /** Remembered for the next visit. */
   readonly setMoving: (isMoving: boolean) => void;
   readonly setMode: (mode: Mode) => void;
   /** Selects a file and moves the camera to it. */

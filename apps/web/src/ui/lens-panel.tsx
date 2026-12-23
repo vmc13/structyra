@@ -1,9 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { LENSES, type LensId } from '../lenses.js';
 import { messages } from '../messages.js';
 import { useView } from '../store.js';
-
-const STORAGE_KEY = 'structyra.lens-panel';
+import { CollapsiblePanel } from './collapsible-panel.js';
 
 export function LensPanel({ children }: { children: ReactNode }) {
   const lens = useView((view) => view.lens);
@@ -12,21 +11,14 @@ export function LensPanel({ children }: { children: ReactNode }) {
   const setMoving = useView((view) => view.setMoving);
   const setLens = useView((view) => view.setLens);
   const showWholeCity = useView((view) => view.showWholeCity);
-  const [isOpen, setIsOpen] = useState(() => localStorage.getItem(STORAGE_KEY) !== 'closed');
 
   return (
-    <details
-      open={isOpen}
-      onToggle={({ currentTarget }) => {
-        setIsOpen(currentTarget.open);
-        localStorage.setItem(STORAGE_KEY, currentTarget.open ? 'open' : 'closed');
-      }}
-      className="absolute bottom-4 left-4 max-h-[calc(100%-6rem)] overflow-y-auto rounded-xs bg-surface/95 open:w-60 max-sm:open:right-4 max-sm:open:w-auto"
+    <CollapsiblePanel
+      storageKey="structyra.lens-panel"
+      title={messages.lens}
+      closedNote={messages.lenses[lens].toLowerCase()}
+      className="bottom-4 left-4 open:w-60"
     >
-      <summary className="cursor-pointer px-3 py-2">
-        <span className="text-muted">{messages.lens}</span>{' '}
-        {!isOpen && messages.lenses[lens].toLowerCase()}
-      </summary>
       <div className="flex flex-col gap-3 px-3 pb-3">
         <fieldset className="max-sm:flex max-sm:flex-wrap">
           <legend className="sr-only">{messages.lens}</legend>
@@ -61,17 +53,7 @@ export function LensPanel({ children }: { children: ReactNode }) {
           </ul>
         </div>
 
-        <div className="grid gap-1 border-t border-line pt-2 text-xs text-muted">
-          <details>
-            <summary className="cursor-pointer text-text">{messages.encodingTitle[mode]}</summary>
-            <ul className="mt-1 grid gap-1">
-              {messages.encoding[mode].map((rule) => (
-                <li key={rule}>{rule}</li>
-              ))}
-            </ul>
-          </details>
-          {children}
-        </div>
+        <div className="grid gap-1 border-t border-line pt-2 text-xs text-muted">{children}</div>
         {mode === 'city' && (
           <label className="flex cursor-pointer items-center gap-2">
             <input
@@ -93,6 +75,6 @@ export function LensPanel({ children }: { children: ReactNode }) {
           {messages.resetView}
         </button>
       </div>
-    </details>
+    </CollapsiblePanel>
   );
 }

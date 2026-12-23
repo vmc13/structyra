@@ -36,8 +36,92 @@ const errors: Readonly<Record<ErrorCode | 'unreachable', string>> = {
   unreachable: 'Structyra did not answer. Check that it is running, then try again.',
 };
 
-const LINES_RULE =
-  'Lines join the selected file to others: green to what it uses, white from what uses it. A dashed line is less certain.';
+export type LegendIcon =
+  | 'building'
+  | 'windows'
+  | 'neon'
+  | 'tree'
+  | 'street'
+  | 'car'
+  | 'person'
+  | 'lines'
+  | 'scenery'
+  | 'square'
+  | 'circle';
+
+interface LegendItem {
+  readonly icon: LegendIcon;
+  readonly name: string;
+  readonly meaning: string;
+}
+
+const LINES: LegendItem = {
+  icon: 'lines',
+  name: 'Lines',
+  meaning:
+    'Dependencies of the selected file: green to what it uses, white from what uses it. A dashed line is less certain.',
+};
+const NOT_CODE = 'A file that is not code, such as documentation, images or settings.';
+
+const LEGEND: Readonly<Record<'city' | 'map', readonly LegendItem[]>> = {
+  city: [
+    {
+      icon: 'building',
+      name: 'Building',
+      meaning: `A code file. Taller means more lines of code, and wider means more functions and classes. Houses have up to ${number.format(HOUSE_MAX_LINES)} lines, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,
+    },
+    {
+      icon: 'windows',
+      name: 'Lit windows',
+      meaning: 'The more files use this file, the more of its windows are lit.',
+    },
+    {
+      icon: 'neon',
+      name: 'Neon and roof',
+      meaning:
+        'Their colour follows the Colour by panel. The selected building is gold, and unrelated ones go dark.',
+    },
+    { icon: 'tree', name: 'Tree', meaning: NOT_CODE },
+    {
+      icon: 'street',
+      name: 'Street',
+      meaning: 'Separates folders. It is wider near the repository root.',
+    },
+    {
+      icon: 'car',
+      name: 'Car',
+      meaning: `Up to ${number.format(DEPENDENCIES_PER_CAR)} located dependencies between the files its street goes around and the rest of the repository. A street has ${number.format(MAX_CARS)} cars at most.`,
+    },
+    {
+      icon: 'person',
+      name: 'Person',
+      meaning: `Up to ${number.format(SYMBOLS_PER_PERSON)} functions and classes in the files directly in that folder. A folder has ${number.format(MAX_PEOPLE)} people at most.`,
+    },
+    LINES,
+    {
+      icon: 'scenery',
+      name: 'Only scenery',
+      meaning:
+        'Hills, sky, street lamps, textures, and the colours of cars, clothes and windows have no meaning.',
+    },
+  ],
+  map: [
+    {
+      icon: 'square',
+      name: 'Square',
+      meaning:
+        'A code file, in the same place as in 3D. Wider means more functions and classes. Its colour follows the Colour by panel.',
+    },
+    { icon: 'circle', name: 'Circle', meaning: NOT_CODE },
+    {
+      icon: 'street',
+      name: 'Street',
+      meaning:
+        'Separates folders. It is wider near the repository root, and deeper folders are lighter.',
+    },
+    LINES,
+  ],
+};
 
 export const messages = {
   tagline: 'Your code is a world. Explore it.',
@@ -109,29 +193,9 @@ export const messages = {
   shortestCycle: 'Shortest cycle',
   cycleExplanation: (count: number) =>
     `One of ${number.format(count)} files that all depend on each other. Starting here, each file uses the next:`,
-  encoding: {
-    city: [
-      'Height follows lines of code, on a square root scale. Width follows declared symbols, up to a limit.',
-      `Houses have up to ${number.format(HOUSE_MAX_LINES)} lines of code, blocks up to ${number.format(BLOCK_MAX_LINES)}, and towers more.`,
-      'The more files use a file, the more of its windows are lit.',
-      'Each tree is a file that is not code, such as documentation, images or settings.',
-      'Streets separate folders. They are wider near the repository root.',
-      LINES_RULE,
-      `Each car stands for up to ${number.format(DEPENDENCIES_PER_CAR)} located dependencies between the files its street goes around and the rest of the repository, up to ${number.format(MAX_CARS)} cars.`,
-      `Each person stands for up to ${number.format(SYMBOLS_PER_PERSON)} functions and classes in the files directly in that folder, up to ${number.format(MAX_PEOPLE)} people.`,
-      'Neon and roofs have the colour of the lens. Street lamps, textures, and the colours of cars, clothes and windows have no meaning.',
-      'Hills and sky are only scenery.',
-    ],
-    map: [
-      'Each square is a code file. It is wider when the file declares more symbols, up to a limit.',
-      'Each circle is a file that is not code, such as documentation, images or settings.',
-      'Streets separate folders. They are wider near the repository root, and deeper folders are lighter.',
-      'Every file is in the same place as in 3D. Colour by lines of code to compare heights.',
-      LINES_RULE,
-    ],
-  },
+  legendTitle: { city: 'What the city shows', map: 'What the map shows' },
+  legend: LEGEND,
   movingTraffic: 'Moving cars and people',
-  encodingTitle: { city: 'How to read the city', map: 'How to read the map' },
   linesOfCode: 'Lines of code',
   complexity: 'Complexity',
   usedBy: 'Used by',
