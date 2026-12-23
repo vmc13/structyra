@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useView } from '../store.js';
+import { LanguageButton } from '../ui/language-button.js';
 
 const Backdrop = lazy(() => import('../scene/backdrop.js'));
 
@@ -19,6 +20,9 @@ export function Screen({ children }: { children: ReactNode }) {
       <main className="absolute inset-0 flex overflow-y-auto p-6">
         <div className="m-auto grid w-full max-w-lg gap-4">{children}</div>
       </main>
+      <div className="absolute top-4 right-6">
+        <LanguageButton />
+      </div>
     </div>
   );
 }

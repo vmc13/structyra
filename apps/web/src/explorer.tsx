@@ -6,6 +6,7 @@ import { CopyLink } from './ui/copy-link.js';
 import { CycleList } from './ui/cycle-list.js';
 import { Inspector } from './ui/inspector.js';
 import { SourceViewer } from './ui/source-viewer.js';
+import { LanguageButton } from './ui/language-button.js';
 import { Legend } from './ui/legend.js';
 import { LensPanel } from './ui/lens-panel.js';
 import { Search } from './ui/search.js';
@@ -73,6 +74,7 @@ export function Explorer({ world, isShared = false }: { world: World; isShared?:
               </button>
             )}
             {isShared && <CopyLink />}
+            <LanguageButton />
           </p>
           {!HAS_WEB_GL && <p className="text-xs text-muted">{messages.noWebGl}</p>}
         </div>

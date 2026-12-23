@@ -20,6 +20,7 @@ import { EditorState, Text, type Extension } from '@codemirror/state';
 import { Decoration, EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { useEffect, useRef } from 'react';
+import { messages } from '../messages.js';
 
 const legacy = (parser: StreamParser<unknown>) => (): Extension => StreamLanguage.define(parser);
 
@@ -121,6 +122,7 @@ export default function CodeView({ label, text, language, marks, line }: CodeVie
         EditorView.editable.of(false),
         EditorView.contentAttributes.of({ tabindex: '0', role: 'textbox', 'aria-label': label }),
         EditorView.decorations.of(Decoration.set(decorations, true)),
+        EditorState.phrases.of(messages.codeSearch),
         search({ top: true }),
         keymap.of(searchKeymap),
         LANGUAGES[language]?.() ?? [],

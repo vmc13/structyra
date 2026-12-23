@@ -1,0 +1,234 @@
+import {
+  BLOCK_MAX_LINES,
+  DEPENDENCIES_PER_CAR,
+  HOUSE_MAX_LINES,
+  MAX_CARS,
+  MAX_PEOPLE,
+  SYMBOLS_PER_PERSON,
+} from '@structyra/city-engine';
+import type { LegendItem, Messages } from './en.js';
+
+const number = new Intl.NumberFormat('pt-BR');
+const plural = (count: number, one: string, many = `${one}s`): string =>
+  `${number.format(count)} ${count === 1 ? one : many}`;
+
+const LINES: LegendItem = {
+  icon: 'lines',
+  name: 'Linhas',
+  meaning:
+    'Dependências do arquivo selecionado: verdes até o que ele usa, brancas a partir de quem o usa. Uma linha tracejada é menos certa.',
+};
+const NOT_CODE = 'Um arquivo que não é código, como documentação, imagens ou configurações.';
+const ROOT = 'raiz do repositório';
+
+export const ptBR: Messages = {
+  tagline: 'Seu código é um mundo. Explore.',
+  importIntroduction:
+    'Cole o endereço de um repositório público do GitHub para vê-lo como uma cidade. O código é lido, nunca executado.',
+  repositoryAddress: 'Endereço do repositório',
+  examples: 'Ou experimente',
+  repositoryRef: 'Branch, tag ou commit (opcional)',
+  defaultBranch: 'Branch padrão',
+  buildCity: 'Construir a cidade',
+  lookingUp: 'Procurando o repositório',
+  openAnother: 'Abrir outro repositório',
+  tryAgain: 'Tentar de novo',
+  copyLink: 'Copiar link',
+  linkCopied: 'Link copiado',
+  linkNotCopied: 'Copie da barra de endereço',
+  steps: {
+    queued: 'Esperando uma vaga',
+    fetching: 'Baixando o código',
+    analysing: 'Lendo os arquivos e suas dependências',
+    ready: 'Construindo a cidade',
+  },
+  errors: {
+    'invalid-url':
+      'Este não é o endereço de um repositório do GitHub. Ele deve ser parecido com https://github.com/dono/nome.',
+    'invalid-request': 'Falta alguma coisa neste pedido. Confira o endereço e tente de novo.',
+    'invalid-ref': 'Este não é um nome válido de branch, tag ou commit.',
+    'repository-not-found':
+      'O GitHub não tem um repositório público neste endereço. Confira se ele está escrito certo. Repositórios privados não são aceitos.',
+    'repository-moved': 'Este repositório mudou de lugar. Use o novo endereço dele no GitHub.',
+    'ref-not-found': 'Este repositório não tem essa branch, tag ou commit.',
+    'too-large': 'Este repositório é grande demais. O limite é de 500 MB para um commit.',
+    'too-many-files':
+      'Este repositório tem arquivos demais. O limite é de 100.000 arquivos, sendo até 20.000 de código.',
+    timeout:
+      'A análise passou do tempo permitido e foi interrompida. Um repositório menor deve funcionar.',
+    cancelled: 'A análise foi interrompida. Tente de novo.',
+    'git-failed': 'O GitHub não respondeu como esperado. Espere um momento e tente de novo.',
+    'analysis-failed': 'A análise parou por causa de um problema inesperado com este repositório.',
+    'not-found': 'Não há nenhuma análise neste endereço.',
+    'not-ready': 'Esta cidade ainda não está pronta. Tente de novo daqui a pouco.',
+    'rate-limited': 'Foram muitos pedidos em pouco tempo. Espere um minuto e tente de novo.',
+    internal: 'Algo deu errado do nosso lado. Tente de novo.',
+    unreachable: 'O Structyra não respondeu. Confira se ele está rodando e tente de novo.',
+  },
+  loading: 'Abrindo a cidade',
+  noSnapshotTitle: 'Ainda não há uma cidade aqui',
+  noSnapshotBody:
+    'Analise um repositório público do GitHub a partir da pasta do projeto e recarregue a página:',
+  noSnapshotCommand: 'pnpm analyze https://github.com/colinhacks/zod',
+  invalidSnapshot:
+    'Esta análise foi feita por outra versão. Rode a análise de novo e recarregue a página.',
+  noWebGl: 'Este navegador não consegue desenhar a cidade em 3D, por isso você vê o mapa.',
+  switchTo: { city: 'Ver em 3D', map: 'Ver como mapa' },
+  map: 'Mapa da cidade',
+  mapKeys:
+    'As setas vão para o próximo arquivo naquela direção. Mais e menos mudam o zoom, e zero mostra a cidade inteira. A busca encontra qualquer arquivo pelo nome.',
+  zoomIn: 'Aproximar',
+  zoomOut: 'Afastar',
+  selectedOnMap: (name, directory, value) =>
+    `${name}, ${directory === '' ? ROOT : directory}. ${value}`,
+  search: 'Buscar um arquivo',
+  noResults: 'Nenhum arquivo encontrado',
+  close: 'Fechar detalhes',
+  resetView: 'Ver a cidade inteira',
+  files: (count) => plural(count, 'arquivo de código', 'arquivos de código'),
+  lines: (count) => plural(count, 'linha'),
+  coverage: (known, total) =>
+    `${number.format(known)} de ${plural(total, 'dependência interna localizada', 'dependências internas localizadas')}`,
+  trees: (count) => `${plural(count, 'árvore')}: arquivos que não são código`,
+  oversizedFiles: (count) =>
+    plural(
+      count,
+      'arquivo de código grande demais para analisar',
+      'arquivos de código grandes demais para analisar',
+    ),
+  lens: 'Colorir por',
+  lenses: {
+    language: 'Linguagem',
+    lines: 'Linhas de código',
+    complexity: 'Complexidade',
+    coupling: 'Conexões',
+    cycles: 'Ciclos',
+  },
+  lensHints: {
+    language: 'A cor marca as linguagens que o Structyra analisa.',
+    lines: 'Linhas em branco não contam, nem comentários nas linguagens que o Structyra analisa.',
+    complexity: 'Funções mais pontos de decisão em cada arquivo.',
+    coupling: 'Arquivos do repositório que cada arquivo usa ou que o usam.',
+    cycles:
+      'Arquivos que dependem uns dos outros em círculo. Importações só de tipos e ambíguas ficam de fora.',
+  },
+  range: (from, to) =>
+    to === undefined
+      ? `${number.format(from)} ou mais`
+      : `${number.format(from)} a ${number.format(to)}`,
+  notParsed: 'Ainda não analisado',
+  inCycle: 'Em um ciclo',
+  notInCycle: 'Fora de ciclos',
+  noCycles: 'Nenhum ciclo encontrado',
+  cycleGroup: (count) => plural(count, 'arquivo'),
+  shortestCycle: 'Menor ciclo',
+  cycleExplanation: (count) =>
+    `Um de ${number.format(count)} arquivos que dependem todos uns dos outros. A partir daqui, cada arquivo usa o seguinte:`,
+  legendTitle: { city: 'O que a cidade mostra', map: 'O que o mapa mostra' },
+  legend: {
+    city: [
+      {
+        icon: 'building',
+        name: 'Prédio',
+        meaning: `Um arquivo de código. Mais alto tem mais linhas de código, e mais largo tem mais funções e classes. Casas têm até ${number.format(HOUSE_MAX_LINES)} linhas, prédios médios até ${number.format(BLOCK_MAX_LINES)}, e torres têm mais.`,
+      },
+      {
+        icon: 'windows',
+        name: 'Janelas acesas',
+        meaning: 'Quanto mais arquivos usam este, mais janelas dele ficam acesas.',
+      },
+      {
+        icon: 'neon',
+        name: 'Neon e telhado',
+        meaning:
+          'A cor deles segue o painel Colorir por. O prédio selecionado fica dourado, e os que não têm relação com ele escurecem.',
+      },
+      { icon: 'tree', name: 'Árvore', meaning: NOT_CODE },
+      {
+        icon: 'street',
+        name: 'Rua',
+        meaning: 'Separa as pastas. É mais larga perto da raiz do repositório.',
+      },
+      {
+        icon: 'car',
+        name: 'Carro',
+        meaning: `Até ${number.format(DEPENDENCIES_PER_CAR)} dependências localizadas entre os arquivos que a rua contorna e o resto do repositório. Uma rua tem no máximo ${number.format(MAX_CARS)} carros.`,
+      },
+      {
+        icon: 'person',
+        name: 'Pessoa',
+        meaning: `Até ${number.format(SYMBOLS_PER_PERSON)} funções e classes nos arquivos que estão direto naquela pasta. Uma pasta tem no máximo ${number.format(MAX_PEOPLE)} pessoas.`,
+      },
+      LINES,
+      {
+        icon: 'scenery',
+        name: 'Só cenário',
+        meaning:
+          'Morros, céu, postes, texturas e as cores de carros, roupas e janelas não têm significado.',
+      },
+    ],
+    map: [
+      {
+        icon: 'square',
+        name: 'Quadrado',
+        meaning:
+          'Um arquivo de código, no mesmo lugar que em 3D. Mais largo tem mais funções e classes. A cor segue o painel Colorir por.',
+      },
+      { icon: 'circle', name: 'Círculo', meaning: NOT_CODE },
+      {
+        icon: 'street',
+        name: 'Rua',
+        meaning:
+          'Separa as pastas. É mais larga perto da raiz do repositório, e as pastas mais internas são mais claras.',
+      },
+      LINES,
+    ],
+  },
+  movingTraffic: 'Carros e pessoas em movimento',
+  linesOfCode: 'Linhas de código',
+  complexity: 'Complexidade',
+  usedBy: 'Usado por',
+  uses: 'Usa',
+  symbols: 'Símbolos',
+  nothing: 'Nada',
+  showMore: (count) => `Mostrar mais (${plural(count, 'restante')})`,
+  openSource: 'Abrir no GitHub',
+  readSource: 'Ler o código',
+  sourceOf: (name) => `Código de ${name}`,
+  closeSource: 'Fechar o código',
+  loadingSource: 'Carregando o código do GitHub',
+  markedLines:
+    'As linhas marcadas usam outros módulos. Uma marca tracejada é menos certa. Aponte para uma linha para ver detalhes.',
+  sourceProblems: {
+    missing: 'O GitHub não tem mais este arquivo no commit analisado.',
+    unreachable: 'O GitHub não respondeu. Confira sua conexão e tente de novo.',
+  },
+  codeSearch: {
+    Find: 'Buscar',
+    next: 'próximo',
+    previous: 'anterior',
+    all: 'todos',
+    'match case': 'diferenciar maiúsculas',
+    regexp: 'expressão regular',
+    'by word': 'palavra inteira',
+    close: 'fechar',
+    'current match': 'resultado atual',
+    'on line': 'na linha',
+    'Go to line': 'Ir para a linha',
+    go: 'ir',
+  },
+  repositoryRoot: ROOT,
+  parseErrors:
+    'Uma parte deste arquivo não pôde ser analisada, então alguns detalhes podem faltar.',
+  notCode: 'Este arquivo não é código, por isso não foi analisado.',
+  languageNotParsed: (name) => `O Structyra ainda não analisa ${name}. Só as linhas são contadas.`,
+  status: {
+    verified: 'Verificada',
+    inferred: 'Deduzida',
+    ambiguous: 'Ambígua',
+    unresolved: 'Não encontrada',
+    external: 'Externa',
+  },
+  atLine: (line) => `linha ${number.format(line)}`,
+  number: (value) => number.format(value),
+};

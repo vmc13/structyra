@@ -2,6 +2,7 @@ import { use } from 'react';
 import { Explorer } from '../explorer.js';
 import type { LoadResult } from '../load-snapshot.js';
 import { messages } from '../messages.js';
+import { LanguageButton } from '../ui/language-button.js';
 
 /** Shows the file written by `pnpm analyze`, without the API. */
 export function LocalPage({ loading }: { loading: Promise<LoadResult> }) {
@@ -16,6 +17,9 @@ export function LocalPage({ loading }: { loading: Promise<LoadResult> }) {
       <code className="rounded-xs bg-surface px-3 py-2 font-mono select-all">
         {messages.noSnapshotCommand}
       </code>
+      <p>
+        <LanguageButton />
+      </p>
     </main>
   );
 }

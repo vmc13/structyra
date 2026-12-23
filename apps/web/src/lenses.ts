@@ -40,12 +40,7 @@ function rampColor(value: number, limits: Limits): string {
 function rampLegend(limits: Limits): LegendEntry[] {
   return RAMP.map((color, step) => {
     const from = step === 0 ? 0 : (limits[step - 1] ?? 0) + 1;
-    const to = limits[step];
-    const start = messages.number(from);
-    return {
-      color,
-      label: to === undefined ? `${start} or more` : `${start} to ${messages.number(to)}`,
-    };
+    return { color, label: messages.range(from, limits[step]) };
   });
 }
 

@@ -1,6 +1,6 @@
 # Conventions
 
-- **Language**: English everywhere in the repository. User-facing strings live in message files so they can be translated later.
+- **Language**: English everywhere in the repository. User-facing strings live in `apps/web/src/messages/`, one file for each language, and the compiler rejects a text missing from one of them.
 - **TypeScript**: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. Explicit types on public exports. `any` needs a comment explaining why.
 - **Files**: `kebab-case.ts`; React components in `PascalCase.tsx`. Tests sit beside the source as `*.test.ts`. End-to-end tests live in `tests/`, controlled repositories in `fixtures/`.
 - **Validation**: Zod at HTTP, queue, environment and stored-document boundaries. Inner code trusts its types.

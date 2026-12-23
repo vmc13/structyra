@@ -23,7 +23,7 @@ Tagline: _Your code is a world. Explore it._
 - **Engines are pure and deterministic.** No I/O, clock, `Math.random` or locale-dependent sorting in `core`, `graph-engine`, `city-engine`, `simulation-engine` or `game-engine`.
 - **No business rules in `apps/web`.** It renders what the engines return.
 - **No AI assistant branding or AI runtime dependency** in the product.
-- Everything in the repository is written in English.
+- Everything in the repository is written in English, except the translations of the interface in `apps/web/src/messages/`. Every new text needs both languages.
 - Do not copy code from GPL/AGPL projects (for example Gource, thalida/codecity).
 
 ## Parallel work
