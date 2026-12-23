@@ -199,6 +199,80 @@ export const en = {
     `One of ${number.format(count)} files that all depend on each other. Starting here, each file uses the next:`,
   legendTitle: { city: 'What the city shows', map: 'What the map shows' },
   legend: LEGEND,
+  game: {
+    title: 'Detective',
+    play: 'Play detective',
+    resume: 'Continue the case',
+    leave: 'Pause',
+    missionOf: (current: number, total: number) =>
+      `Mission ${number.format(current)} of ${number.format(total)}`,
+    questions: {
+      tallest: 'Find the file with the most lines of code.',
+      landmark: 'Find the file that the most other files use.',
+      cycle: 'Some files here depend on each other in a circle. Find two files of the same circle.',
+    },
+    impact: (name: string, count: number) =>
+      `If ${name} broke, ${number.format(count)} other files could break with it, because they use it directly or through others. Find all of them.`,
+    bridge: (origin: string, destination: string) =>
+      `${origin} does not use ${destination} directly, but depends on it through another file. Which file is the bridge between them?`,
+    origin: { impact: 'Broken file', bridge: 'Start' },
+    destination: 'End',
+    foundOf: (found: number, needed: number) =>
+      `Found ${number.format(found)} of ${number.format(needed)}`,
+    hints: {
+      tallest:
+        'Height follows lines of code, so look for the tallest building. On the map, colour by lines of code.',
+      landmark:
+        'The more files use a file, the more of its windows are lit. Compare “Used by” in the details.',
+      cycle: 'In the Colour by panel, choose Cycles.',
+      impact:
+        'Select the broken file and follow the white lines. Then do the same from each file you find.',
+      bridge:
+        'Select the start and see where the green lines go. Then select the end and see where the white lines come from. The bridge is the building in both.',
+    },
+    hintFolder: (directory: string) => `Look in ${directory}.`,
+    askHint: 'Give me a hint (costs a star)',
+    showAnswer: 'Show the answer (no stars)',
+    selectFirst: 'Select a building to answer',
+    alreadyFound: 'You already found this one',
+    inQuestion: 'This file is part of the question',
+    answerWith: (name: string) => `Answer with ${name}`,
+    shorter: (name: string, count: number) =>
+      `${name} has ${plural(count, 'line')} of code. Another file has more.`,
+    lessUsed: (name: string, count: number) =>
+      `${name} is used by ${plural(count, 'file')}. Another one is used by more.`,
+    noCircle: (name: string) => `${name} is not in any circle.`,
+    otherCircle: (name: string) => `${name} is not in the same circle as the first file.`,
+    unaffected: (name: string, origin: string) => `${name} does not depend on ${origin}.`,
+    doesNotUse: (from: string, name: string) => `${from} does not use ${name}.`,
+    solved: 'Solved',
+    answerShown: 'Here is the answer',
+    solvedTallest: (name: string, count: number) =>
+      `${name} has ${plural(count, 'line')} of code. Very long files are often harder to understand and change.`,
+    solvedLandmark: (name: string, count: number) =>
+      `${plural(count, 'file')} use ${name}, so a change in it can reach a large part of the project.`,
+    solvedCycle: (count: number) =>
+      `This circle has ${plural(count, 'file')}. It is hard to understand or reuse one without the others.`,
+    solvedImpact: (origin: string) =>
+      `Before changing ${origin}, these are the files to check, as far as the located dependencies show.`,
+    solvedBridge: (origin: string, middle: string, destination: string) =>
+      `${origin} uses ${middle}, which uses ${destination}. That is why a change in ${destination} can reach ${origin}, even without a direct link.`,
+    evidence: (count: number, shown: number) =>
+      count > shown
+        ? `The proof in the code, ${number.format(shown)} of ${number.format(count)} lines:`
+        : 'The proof in the code:',
+    uses: (from: string, to: string) => `${from} uses ${to}`,
+    nextMission: 'Next mission',
+    seeResult: 'See the result',
+    guideOf: (name: string) => `You are a city guide of ${name}`,
+    guideMeaning: 'You solved every mission and know your way around this code.',
+    caseClosed: 'Case closed',
+    closedMeaning: 'Solve every mission without seeing the answer to become a city guide.',
+    stars: (count: number, total: number) =>
+      `${number.format(count)} of ${number.format(total)} stars`,
+    playAgain: 'Play again',
+    fog: 'Fog: folders light up when you select a file in them',
+  },
   movingTraffic: 'Moving cars and people',
   linesOfCode: 'Lines of code',
   complexity: 'Complexity',

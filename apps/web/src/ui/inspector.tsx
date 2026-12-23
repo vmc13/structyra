@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { messages } from '../messages.js';
 import { useView } from '../store.js';
 import { sourceUrl, splitPath, type World } from '../world.js';
+import { FileLink } from './file-link.js';
 
 const DASHES: Readonly<Record<DependencyStatus, string | undefined>> = {
   verified: undefined,
@@ -56,25 +57,6 @@ function Section({
       </summary>
       {count === 0 ? <p className="text-muted">{messages.nothing}</p> : children}
     </details>
-  );
-}
-
-function FileLink({ path }: { path: RepositoryPath }) {
-  const visit = useView((view) => view.visit);
-  const { name, directory } = splitPath(path);
-  return (
-    <button
-      type="button"
-      className="block w-full min-w-0 text-left hover:underline"
-      onClick={() => {
-        visit(path);
-      }}
-    >
-      <span className="block truncate">{name}</span>
-      <span className="block truncate text-xs text-muted">
-        {directory === '' ? messages.repositoryRoot : directory}
-      </span>
-    </button>
   );
 }
 

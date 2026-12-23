@@ -23,4 +23,6 @@ A reduced Phase 07 pass is needed to publish the MVP after Phase 03.
 
 On 2026-12-22 the owner approved a change of order: a first version of the city, running on a local snapshot file, comes before Python, persistence, the queue and the API. The acceptance criteria of each phase stay the same.
 
+On 2026-12-23 the owner approved a first part of Phase 05 early: the Detective mode, whose missions need no simulation (ADR 0014). Challenges that change the architecture still wait for Phase 04.
+
 Core contracts come first. After that the analyzers, Git reader and graph engine can be built in parallel.

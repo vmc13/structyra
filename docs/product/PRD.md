@@ -21,6 +21,8 @@ Status: **approved** on 2026-12-22. See `../development/STATUS.md` for what is i
 
 Files in other languages appear as buildings with line counts and no dependency claims. Files that are not code appear as trees.
 
+The Detective mode was added on 2026-12-23 (ADR 0014). It is not needed to accept the MVP.
+
 Out of the MVP: private repositories, accounts, Sandbox, Challenge, Time Machine, class-level cities, video export.
 
 ## Default limits (configurable, to be validated in Phase 01)

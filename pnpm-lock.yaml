@@ -298,6 +298,9 @@ importers:
       '@structyra/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@structyra/game-engine':
+        specifier: workspace:*
+        version: link:../../packages/game-engine
       '@structyra/graph-engine':
         specifier: workspace:*
         version: link:../../packages/graph-engine
@@ -428,6 +431,15 @@ importers:
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
+
+  packages/game-engine:
+    dependencies:
+      '@structyra/core':
+        specifier: workspace:*
+        version: link:../core
+      '@structyra/graph-engine':
+        specifier: workspace:*
+        version: link:../graph-engine
 
   packages/git-integration:
     dependencies:

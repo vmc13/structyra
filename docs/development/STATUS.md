@@ -13,10 +13,11 @@ Last updated: 2026-12-23
 - `@structyra/analyzer`: TypeScript, JavaScript and Python symbols, complexity and dependencies with resolution status, rule and line.
 - `@structyra/graph-engine`: dependency index and dependency cycles (ADR 0009). No paths or centrality yet.
 - `@structyra/city-engine`: deterministic city layout (ADR 0006).
+- `@structyra/game-engine`: the missions of the Detective mode, their answers and proofs, and the stars (ADR 0014).
 - `@structyra/database`: one PostgreSQL table for analyses, migrations applied on start, and the job queue.
 - `apps/worker`: takes analyses from the queue and parses files in a restricted process (ADR 0010). It also holds the `pnpm analyze <url>` command.
 - `apps/api`: request an analysis, follow its status live, and download the snapshot. Requests are limited per client address.
-- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, neon, streets with moving cars and people that stand for dependencies and symbols, trees and surrounding scenery at dusk (ADR 0013), a legend with drawings of what each thing stands for, an interface in English and Brazilian Portuguese, camera, search, selection, dependency lines, inspector, five lenses, dependency cycles, a source viewer that marks the lines of each dependency, and links that restore the selection, lens and open code. The same city can be seen as a 2D map (ADR 0012), which works with the keyboard and without WebGL.
+- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, neon, streets with moving cars and people that stand for dependencies and symbols, trees and surrounding scenery at dusk (ADR 0013), a legend with drawings of what each thing stands for, an interface in English and Brazilian Portuguese, camera, search, selection, dependency lines, inspector, five lenses, dependency cycles, a source viewer that marks the lines of each dependency, links that restore the selection, lens and open code, and a Detective mode with missions and an optional fog. The same city can be seen as a 2D map (ADR 0012), which works with the keyboard and without WebGL.
 
 Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment images.
 
@@ -36,6 +37,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 - Python, including download: Flask 3.1 s (108 code files), Poetry 10.4 s (481), Django 15.0 s (3,471), with other analyses running at the same time. Every import statement and 49,690 symbols matched CPython's own parser (ADR 0008). The targets of absolute imports were not checked independently.
 - Drawing one frame of a synthetic city of 10,000 buildings and 4,265 trees on Intel UHD integrated graphics, waiting for the GPU, with streets, windows and scenery: median 19 ms and worst 23.5 ms at 2400x1350 with the page visible. Another run at 1920x1080 with the page hidden and the graphics card shared gave about 30 ms. Real frame rate was not measured, nor any discrete GPU.
 - One frame of a synthetic city of 10,000 buildings, 4,000 trees, 1,236 streets and 7,056 cars after ADR 0013, on Intel UHD at 1920x1080 with the page visible: median about 19 ms, of which under 3 ms for the traffic. No people were in this test.
+- Making the missions: 3 ms for Flask and httpx, 6 ms for zod, and about 60 ms for a synthetic graph of 10,000 files and 50,000 dependencies, in Node.
 - Painting the 2D map of a synthetic city of 10,000 buildings in 11,236 streets at 1920x1080, on the processor alone: about 34 ms for the whole city and 17 ms zoomed in, without lines. Real frame rate was not measured, because the browser window was hidden.
 
 ## Next
@@ -45,6 +47,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 
 ## Known limitations
 
+- Detective mode asks the same questions each time a city is played. Progress stays in one browser. Repositories in languages that are not parsed only get the question about lines of code, and those with fewer than five code files get none.
 - Links do not restore the position of the camera, only the selected file. They work for people who can reach the same server, so for now only on the same computer.
 - The source viewer opens code files only. Other files link to GitHub.
 - The PRD limit of two analyses at once per client is not enforced. There is a limit of ten requests per minute for each address, and the worker runs two analyses at once in total.
@@ -56,7 +59,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 - Every file that is not code is one tree, without a limit. Repositories with tens of thousands of them were not tested.
 - One new file can still move other buildings noticeably in some cities (ADR 0006).
 - The map opens by itself without WebGL. This was only tested in the simulated browser of the unit tests. The map was not tried with a real screen reader or a touch screen.
-- On a phone the inspector covers the lower half of the map, which can hide part of the selected file.
+- On a phone the inspector covers the lower half of the map, which can hide part of the selected file. With the Detective panel open as well, almost nothing of the city is visible until the file is closed.
 
 ## Environment notes
 

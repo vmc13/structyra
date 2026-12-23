@@ -1,6 +1,7 @@
 import type { Rect } from '@structyra/city-engine';
 import { memo, useMemo } from 'react';
 import { createConnections } from '../connections.js';
+import { createDimming, useExplored } from '../game.js';
 import { LENSES, TREE_COLOR } from '../lenses.js';
 import { useView } from '../store.js';
 import { relatedFiles, type Place, type World } from '../world.js';
@@ -59,11 +60,12 @@ export const Ground = memo(function Ground({ world }: { world: World }) {
 export const Files = memo(function Files({ world }: { world: World }) {
   const selected = useView((view) => view.selected);
   const lens = useView((view) => view.lens);
+  const explored = useExplored();
   const shapes = useMemo(() => {
-    const related = relatedFiles(world, selected, lens === 'cycles');
+    const isBehind = createDimming(relatedFiles(world, selected, lens === 'cycles'), explored);
     const paths = new Map<string, { color: string; isDimmed: boolean; parts: string[] }>();
     const add = (place: Place, color: string, part: string): void => {
-      const isDimmed = related?.has(place.path) === false;
+      const isDimmed = isBehind(place.path);
       const key = `${color} ${String(isDimmed)}`;
       const shape = paths.get(key) ?? { color, isDimmed, parts: [] };
       shape.parts.push(part);
@@ -75,7 +77,7 @@ export const Files = memo(function Files({ world }: { world: World }) {
       if (file) add(building, LENSES[lens].colorOf(file, world), square(building));
     }
     return [...paths].map(([key, { parts, ...style }]) => ({ key, ...style, d: parts.join('') }));
-  }, [world, selected, lens]);
+  }, [world, selected, lens, explored]);
   return shapes.map(({ key, color, isDimmed, d }) => (
     <path key={key} d={d} fill={color} opacity={isDimmed ? 0.2 : 1} />
   ));

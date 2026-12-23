@@ -4,6 +4,7 @@ import { messages } from './messages.js';
 import { useView } from './store.js';
 import { CopyLink } from './ui/copy-link.js';
 import { CycleList } from './ui/cycle-list.js';
+import { Detective } from './ui/detective.js';
 import { Inspector } from './ui/inspector.js';
 import { SourceViewer } from './ui/source-viewer.js';
 import { LanguageButton } from './ui/language-button.js';
@@ -49,7 +50,7 @@ export function Explorer({ world, isShared = false }: { world: World; isShared?:
           </Suspense>
         )}
       </main>
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-x-4 gap-y-2 p-4 max-sm:flex-col *:pointer-events-auto">
+      <header className="pointer-events-none absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 p-4 *:pointer-events-auto *:justify-self-start max-sm:grid-cols-1 xl:grid-cols-[auto_1fr_auto]">
         <div className="max-w-full min-w-0 rounded-xs bg-ground/85 px-3 py-1.5">
           <h1 className="truncate text-lg leading-tight font-semibold">
             {repository.owner}/{repository.name}
@@ -79,6 +80,9 @@ export function Explorer({ world, isShared = false }: { world: World; isShared?:
           {!HAS_WEB_GL && <p className="text-xs text-muted">{messages.noWebGl}</p>}
         </div>
         <Search files={[...world.places.keys()]} />
+        <div className="max-w-full max-sm:w-full xl:col-start-2 xl:row-start-1 xl:justify-self-center">
+          <Detective world={world} />
+        </div>
       </header>
       <Legend />
       <LensPanel>

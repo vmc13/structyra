@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, ConeGeometry, CylinderGeometry, Matrix4, type InstancedMesh } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createDimming, useExplored } from '../game.js';
 import { TREE_COLOR } from '../lenses.js';
 import { useView } from '../store.js';
 import { relatedFiles, type World } from '../world.js';
@@ -24,9 +25,10 @@ export function Trees({ world }: { world: World }) {
   const selected = useView((view) => view.selected);
   const lens = useView((view) => view.lens);
   const hovered = useView((view) => view.hovered);
-  const related = useMemo(
-    () => relatedFiles(world, selected, lens === 'cycles'),
-    [world, selected, lens],
+  const explored = useExplored();
+  const isBehind = useMemo(
+    () => createDimming(relatedFiles(world, selected, lens === 'cycles'), explored),
+    [world, selected, lens, explored],
   );
   const { trees } = world.city;
 
@@ -50,13 +52,13 @@ export function Trees({ world }: { world: World }) {
     const color = new Color();
     trees.forEach(({ path }, index) => {
       color.set(path === selected ? SELECTED : TREE_COLOR);
-      if (related?.has(path) === false) color.lerp(DIMMED, 0.8);
+      if (isBehind(path)) color.lerp(DIMMED, 0.8);
       if (path === hovered) color.lerp(HOVERED, 0.35);
       current.setColorAt(index, color);
     });
     if (current.instanceColor !== null) current.instanceColor.needsUpdate = true;
     invalidate();
-  }, [trees, selected, hovered, related, invalidate]);
+  }, [trees, selected, hovered, isBehind, invalidate]);
 
   return (
     <instancedMesh

@@ -9,6 +9,7 @@ import {
   type InstancedMesh,
   type MeshLambertMaterial,
 } from 'three';
+import { createDimming, useExplored } from '../game.js';
 import { LENSES } from '../lenses.js';
 import { useView } from '../store.js';
 import { relatedFiles, type World } from '../world.js';
@@ -93,9 +94,10 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
   }, [buildings]);
 
   // Files related to the selection keep their colour and everything else steps back.
-  const related = useMemo(
-    () => relatedFiles(world, selected, lens === 'cycles'),
-    [world, selected, lens],
+  const explored = useExplored();
+  const isBehind = useMemo(
+    () => createDimming(relatedFiles(world, selected, lens === 'cycles'), explored),
+    [world, selected, lens, explored],
   );
 
   useEffect(() => {
@@ -106,7 +108,7 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
     buildings.forEach(({ path }, index) => {
       const file = world.files.get(path);
       if (file === undefined) return;
-      const isDimmed = related?.has(path) === false;
+      const isDimmed = isBehind(path);
       color.set(path === selected ? SELECTED : LENSES[lens].colorOf(file, world));
       if (isDimmed) color.lerp(DIMMED, 0.86);
       if (path === hovered) color.lerp(HOVERED, 0.35);
@@ -117,7 +119,7 @@ function BuildingGroup({ world, kind, buildings, material }: BuildingGroupProps)
     light.needsUpdate = true;
     if (current.instanceColor !== null) current.instanceColor.needsUpdate = true;
     invalidate();
-  }, [buildings, world, lens, selected, hovered, related, invalidate]);
+  }, [buildings, world, lens, selected, hovered, isBehind, invalidate]);
 
   return (
     <instancedMesh

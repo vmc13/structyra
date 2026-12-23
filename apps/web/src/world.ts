@@ -26,10 +26,13 @@ export interface World {
   readonly cycles: DependencyCycles;
   readonly files: ReadonlyMap<RepositoryPath, FileAnalysis>;
   readonly places: ReadonlyMap<RepositoryPath, Place>;
+  /** File names that more than one directory has, such as `index.ts`. */
+  readonly repeatedNames: ReadonlySet<string>;
 }
 
 export function createWorld(snapshot: Snapshot): World {
   const city = createCity(snapshot.files, snapshot.otherFiles);
+  const names = Map.groupBy(snapshot.files, ({ path }) => splitPath(path).name);
   return {
     snapshot,
     city,
@@ -37,6 +40,9 @@ export function createWorld(snapshot: Snapshot): World {
     cycles: createDependencyCycles(snapshot.dependencies),
     files: new Map(snapshot.files.map((file) => [file.path, file])),
     places: new Map([...city.buildings, ...city.trees].map((place) => [place.path, place])),
+    repeatedNames: new Set(
+      [...names].filter(([, files]) => files.length > 1).map(([name]) => name),
+    ),
   };
 }
 
@@ -76,4 +82,11 @@ export function sourceUrl({ snapshot }: World, path: string, line?: number): str
 export function splitPath(path: string): { directory: string; name: string } {
   const slash = path.lastIndexOf('/');
   return { directory: path.slice(0, Math.max(slash, 0)), name: path.slice(slash + 1) };
+}
+
+/** The name of a file, with its directory when others have the same name. */
+export function shortName({ repeatedNames }: World, path: RepositoryPath): string {
+  const { directory, name } = splitPath(path);
+  if (directory === '' || !repeatedNames.has(name)) return name;
+  return `${splitPath(directory).name}/${name}`;
 }

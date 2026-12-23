@@ -28,6 +28,7 @@
     "@structyra/city-engine": "workspace:*",
     "@structyra/contracts": "workspace:*",
     "@structyra/core": "workspace:*",
+    "@structyra/game-engine": "workspace:*",
     "@structyra/graph-engine": "workspace:*",
     "react": "~19.2.9",
     "react-dom": "~19.2.9",

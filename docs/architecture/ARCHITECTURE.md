@@ -13,7 +13,7 @@ flowchart LR
   Worker -->|fetch objects| GitHub
   Worker --> Child[Isolated analysis process]
   Worker --> Db
-  Web --> Engines[city-engine and graph-engine]
+  Web --> Engines[city, graph and game engines]
 ```
 
 ## Packages
@@ -28,7 +28,7 @@ flowchart LR
 | `database`          | Drizzle schema, migrations, queries and the job queue | `core`, `contracts`                         | 01         |
 | `city-engine`       | Snapshot to city geometry                             | `core`                                      | 02         |
 | `simulation-engine` | Virtual operations, before/after                      | `core`, `graph-engine`                      | 04         |
-| `game-engine`       | Challenges and scoring                                | `core`, `graph-engine`, `simulation-engine` | 05         |
+| `game-engine`       | Missions and scoring; simulated challenges later      | `core`, `graph-engine`, `simulation-engine` | 03, early  |
 
 Shared tool configuration lives at the repository root. UI components live in `apps/web/src/ui` until a second consumer exists. `dependency-cruiser` enforces these directions in CI.
 

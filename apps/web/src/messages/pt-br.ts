@@ -184,6 +184,78 @@ export const ptBR: Messages = {
       LINES,
     ],
   },
+  game: {
+    title: 'Detetive',
+    play: 'Jogar detetive',
+    resume: 'Continuar o caso',
+    leave: 'Pausar',
+    missionOf: (current, total) => `Missão ${number.format(current)} de ${number.format(total)}`,
+    questions: {
+      tallest: 'Encontre o arquivo com mais linhas de código.',
+      landmark: 'Encontre o arquivo que mais arquivos usam.',
+      cycle:
+        'Alguns arquivos daqui dependem uns dos outros em círculo. Encontre dois arquivos do mesmo círculo.',
+    },
+    impact: (name, count) =>
+      `Se ${name} quebrasse, outros ${number.format(count)} arquivos poderiam quebrar junto, porque o usam direto ou por meio de outros. Encontre todos.`,
+    bridge: (origin, destination) =>
+      `${origin} não usa ${destination} direto, mas depende dele por meio de outro arquivo. Qual arquivo faz a ponte entre os dois?`,
+    origin: { impact: 'Arquivo quebrado', bridge: 'Começo' },
+    destination: 'Fim',
+    foundOf: (found, needed) => `${number.format(found)} de ${number.format(needed)}`,
+    hints: {
+      tallest:
+        'A altura segue as linhas de código, então procure o prédio mais alto. No mapa, escolha a cor por linhas de código.',
+      landmark:
+        'Quanto mais arquivos usam um arquivo, mais janelas dele ficam acesas. Compare “Usado por” nos detalhes.',
+      cycle: 'No painel Colorir por, escolha Ciclos.',
+      impact:
+        'Selecione o arquivo quebrado e siga as linhas brancas. Depois faça o mesmo a partir de cada arquivo que encontrar.',
+      bridge:
+        'Selecione o começo e veja aonde vão as linhas verdes. Depois selecione o fim e veja de onde vêm as brancas. A ponte é o prédio que aparece nas duas.',
+    },
+    hintFolder: (directory) => `Procure em ${directory}.`,
+    askHint: 'Quero uma dica (custa uma estrela)',
+    showAnswer: 'Mostrar a resposta (sem estrelas)',
+    selectFirst: 'Selecione um prédio para responder',
+    alreadyFound: 'Você já encontrou este',
+    inQuestion: 'Este arquivo faz parte da pergunta',
+    answerWith: (name) => `Responder com ${name}`,
+    shorter: (name, count) =>
+      `${name} tem ${plural(count, 'linha')} de código. Outro arquivo tem mais.`,
+    lessUsed: (name, count) =>
+      `${name} é usado por ${plural(count, 'arquivo')}. Outro é usado por mais.`,
+    noCircle: (name) => `${name} não está em nenhum círculo.`,
+    otherCircle: (name) => `${name} não está no mesmo círculo que o primeiro arquivo.`,
+    unaffected: (name, origin) => `${name} não depende de ${origin}.`,
+    doesNotUse: (from, name) => `${from} não usa ${name}.`,
+    solved: 'Resolvida',
+    answerShown: 'Aqui está a resposta',
+    solvedTallest: (name, count) =>
+      `${name} tem ${plural(count, 'linha')} de código. Arquivos muito longos costumam ser mais difíceis de entender e mudar.`,
+    solvedLandmark: (name, count) =>
+      `${plural(count, 'arquivo usa', 'arquivos usam')} ${name}, então uma mudança nele pode alcançar uma grande parte do projeto.`,
+    solvedCycle: (count) =>
+      `Este círculo tem ${plural(count, 'arquivo')}. É difícil entender ou reaproveitar um sem os outros.`,
+    solvedImpact: (origin) =>
+      `Antes de mudar ${origin}, estes são os arquivos a conferir, até onde mostram as dependências localizadas.`,
+    solvedBridge: (origin, middle, destination) =>
+      `${origin} usa ${middle}, que usa ${destination}. Por isso uma mudança em ${destination} pode alcançar ${origin}, mesmo sem uma ligação direta.`,
+    evidence: (count, shown) =>
+      count > shown
+        ? `A prova no código, ${number.format(shown)} de ${number.format(count)} linhas:`
+        : 'A prova no código:',
+    uses: (from, to) => `${from} usa ${to}`,
+    nextMission: 'Próxima missão',
+    seeResult: 'Ver o resultado',
+    guideOf: (name) => `Você é guia da cidade ${name}`,
+    guideMeaning: 'Você resolveu todas as missões e já sabe andar por este código.',
+    caseClosed: 'Caso encerrado',
+    closedMeaning: 'Resolva todas as missões sem ver a resposta para virar guia da cidade.',
+    stars: (count, total) => `${number.format(count)} de ${number.format(total)} estrelas`,
+    playAgain: 'Jogar de novo',
+    fog: 'Névoa: as pastas acendem quando você seleciona um arquivo delas',
+  },
   movingTraffic: 'Carros e pessoas em movimento',
   linesOfCode: 'Linhas de código',
   complexity: 'Complexidade',
