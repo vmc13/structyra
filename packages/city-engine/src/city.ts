@@ -1,7 +1,7 @@
 import type { RepositoryPath } from '@structyra/core';
 
 /** Raise this whenever the same snapshot would produce a different city. */
-export const LAYOUT_VERSION = '3';
+export const LAYOUT_VERSION = '4';
 
 /** Axis-aligned ground area. `x` and `z` are its centre. */
 export interface Rect {
@@ -45,6 +45,10 @@ export interface Tree {
 
 /** The road around one block. Roads of neighbouring blocks meet in the middle. */
 export interface Street {
+  /** The directory that the block belongs to or is. Empty for the repository root. */
+  readonly path: string;
+  /** A whole directory, or only the files that sit directly in it. */
+  readonly surrounds: 'directory' | 'files';
   /** What the road goes around: a subdirectory, or the files directly in a directory. */
   readonly block: Rect;
   /** From one block to the next. Wider near the repository root. */

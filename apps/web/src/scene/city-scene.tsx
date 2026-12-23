@@ -8,9 +8,10 @@ import { DependencyLines } from './dependency-lines.js';
 import { Districts } from './districts.js';
 import { LabelLayer, LabelProjector } from './labels.js';
 import { Landscape } from './landscape.js';
-import { prefersReducedMotion } from './motion.js';
+import { prefersReducedMotion } from '../motion.js';
 import { SelectionBeacon } from './selection-beacon.js';
 import { Streets } from './streets.js';
+import { Traffic } from './traffic.js';
 import { Trees } from './trees.js';
 
 const FIELD_OF_VIEW = 40;
@@ -85,11 +86,11 @@ export default function CityScene({ world }: { world: World }) {
         }}
       >
         <Landscape span={span} />
-        <hemisphereLight args={['#dfe9ea', '#1a2224', 1.5]} />
+        <hemisphereLight args={['#9c94e0', '#1a1430', 2.4]} />
         <directionalLight
-          position={[-span * 0.45, span * 0.7, span * 0.3]}
-          intensity={2.6}
-          color="#fff1d8"
+          position={[-span * 0.6, span * 0.5, span * 0.25]}
+          intensity={1.9}
+          color="#ff9d7a"
           castShadow
           shadow-mapSize={[4096, 4096]}
           shadow-bias={-0.0004}
@@ -103,6 +104,7 @@ export default function CityScene({ world }: { world: World }) {
         <Districts city={world.city} />
         <Streets streets={world.city.streets} />
         <Trees world={world} />
+        <Traffic world={world} />
         <Buildings world={world} />
         <DependencyLines world={world} />
         <SelectionBeacon world={world} />

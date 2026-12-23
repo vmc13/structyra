@@ -147,6 +147,9 @@ export function createCity(
       if (street > 0) {
         const { width: itemWidth, depth: itemDepth } = item;
         streets.push({
+          ...('contents' in item
+            ? { path: item.path, surrounds: 'directory' }
+            : { path, surrounds: 'files' }),
           block: {
             x: itemLeft + itemWidth / 2,
             z: itemBack + itemDepth / 2,

@@ -13,7 +13,7 @@ import { LENSES } from '../lenses.js';
 import { useView } from '../store.js';
 import { relatedFiles, type World } from '../world.js';
 import { createFacadeMaterial, createShape } from './building-shapes.js';
-import { prefersReducedMotion } from './motion.js';
+import { prefersReducedMotion } from '../motion.js';
 import { DIMMED, HOVERED, pointerHandlers, SELECTED } from './selection.js';
 
 const RISE_SECONDS = 1.1;

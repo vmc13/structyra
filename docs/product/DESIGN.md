@@ -1,10 +1,10 @@
 # Design direction
 
-Status: **direction approved** on 2026-12-22. To be validated with a real rendered prototype in Phase 02.
+Status: **changed by the owner** on 2026-12-23, from a quiet scale model to a cyberpunk city at dusk (ADR 0013).
 
-## Concept: the night survey
+## Concept: the city at dusk
 
-The city is an architect's scale model studied after dark, not a neon metropolis. Matte volumes, legible plots and restrained light. The interface behaves like a surveying instrument: thin, precise, quiet until asked. Light is information, so only selected, related or problematic elements emit it.
+The last light of the day behind purple hills, dark concrete, neon edges and traffic below. The scene is dark rather than bright, so that light can carry information: neon has the colour of the lens, and windows show how much a file is used. The interface around it stays quiet, thin and precise.
 
 ## Core tokens
 
@@ -28,6 +28,10 @@ Typography: Archivo for the interface, JetBrains Mono for code and figures, both
 - Lit windows show how many files use this one, on a square root scale that is full at 30. Which windows are lit has no meaning. Windows go dark while an unrelated building is selected.
 - Each tree is a file that is not code. Trees stand with the other files of their directory.
 - Streets separate the blocks of a directory: its own files and each subdirectory. They are wider near the repository root. Pavements and lane markings carry no extra data.
+- Neon edges and roofs have the colour of the active lens. Walls are dark so that it stands out.
+- Cars are located dependencies between the files a street goes around and the rest of the repository: one for up to 5, and at most 6 on each street.
+- People are functions and classes in the files directly in a folder: one for up to 10, and at most 6.
+- Street lamps, paving, wall and roof textures, and the colours of cars, clothes and windows carry no data. The legend says so.
 - Footprint is the number of declared symbols, within fixed limits.
 - Colour depends on the active lens, with one lens at a time and its legend always visible.
 - Dependency status uses line style as well as colour: solid is verified, dashed is inferred, a fork is ambiguous, a broken stub is unresolved.
@@ -35,7 +39,7 @@ Typography: Archivo for the interface, JetBrains Mono for code and figures, both
 
 ## Scenery
 
-The city stands in a valley with low hills, drawn with contour lines like a survey map, under a sky just after sunset. The scenery is the same for every repository, carries no data and never enters the city. The legend says so.
+The city stands in a valley with low hills, drawn with contour lines like a survey map, under a red and purple sky just after sunset. The scenery is the same for every repository, carries no data and never enters the city. The legend says so.
 
 ## Layout of the screen
 
@@ -43,8 +47,8 @@ The city fills the window. A slim top bar holds repository, snapshot and search.
 
 ## Motion
 
-Motion explains change: camera travel, construction on load, dependency tracing. `prefers-reduced-motion` replaces travel with cuts.
+Motion explains change: camera travel, construction on load, dependency tracing. Traffic is the only motion that never ends, so it can be switched off, the choice is remembered, and `prefers-reduced-motion` starts with it off and replaces travel with cuts.
 
 ## Avoid
 
-Gradients as decoration, glass panels, card grids, glow on everything, and numbers without a decision behind them.
+Gradients as decoration, glass panels, card grids, glow without a meaning, and numbers without a decision behind them.

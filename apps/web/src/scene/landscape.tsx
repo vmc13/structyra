@@ -6,14 +6,14 @@ import { DRAW_ORDER } from './draw-order.js';
 const RADIUS = 9;
 const SEGMENTS = 140;
 
-const HORIZON = new Color('#42565e');
 const colors = {
-  horizon: { value: HORIZON },
-  zenith: { value: new Color('#0c161c') },
-  afterglow: { value: new Color('#a87a52') },
-  valley: { value: new Color('#16211f') },
-  ridge: { value: new Color('#2b3b39') },
-  contour: { value: new Color('#587069') },
+  horizon: { value: new Color('#2c2244') },
+  zenith: { value: new Color('#070817') },
+  afterglow: { value: new Color('#e0583f') },
+  dusk: { value: new Color('#66285f') },
+  valley: { value: new Color('#10122a') },
+  ridge: { value: new Color('#2b2147') },
+  contour: { value: new Color('#7d4f9c') },
 };
 
 /** Low hills around a flat valley where the city stands. Fixed, never random. */
@@ -84,7 +84,7 @@ const skyMaterial = (): ShaderMaterial =>
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform vec3 horizon, zenith, afterglow;
+      uniform vec3 horizon, zenith, afterglow, dusk;
       varying vec3 vDirection;
       float hash(vec3 p) {
         p = fract(p * 0.1031);
@@ -97,7 +97,11 @@ const skyMaterial = (): ShaderMaterial =>
         vec3 color = mix(horizon, zenith, 1.0 - pow(1.0 - min(up * 1.7, 1.0), 2.0));
         // The last daylight, ahead of the opening view.
         float west = max(dot(normalize(direction.xz + 1e-5), normalize(vec2(-0.75, -0.65))), 0.0);
-        color = mix(color, afterglow, pow(west, 3.0) * 0.5 * exp(-up * 9.0));
+        color = mix(color, dusk, (0.15 + 0.6 * west) * exp(-up * 6.0));
+        color = mix(color, afterglow, pow(west, 3.0) * 0.75 * exp(-up * 15.0));
+        // Thin clouds, lit from below.
+        float cloud = sin(direction.x * 5.0 + direction.y * 46.0) * sin(direction.z * 4.0 - direction.y * 27.0);
+        color += afterglow * smoothstep(0.35, 1.0, cloud) * west * 0.16 * exp(-up * 6.0) * smoothstep(0.0, 0.06, up);
         vec3 grid = direction * 130.0;
         float star = step(0.9965, hash(floor(grid))) * smoothstep(0.3, 0.05, length(fract(grid) - 0.5));
         color += star * 0.55 * smoothstep(0.12, 0.5, up);

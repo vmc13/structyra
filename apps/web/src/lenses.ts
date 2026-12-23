@@ -18,7 +18,7 @@ export interface Lens {
 
 const NEUTRAL = '#5d6b6c';
 /** Files that are not code look the same in every lens. */
-export const TREE_COLOR = '#6f8a5c';
+export const TREE_COLOR = '#4f8a72';
 
 // These three were validated for colour vision deficiency against the ground colour.
 const LANGUAGES: Readonly<Record<string, string>> = {

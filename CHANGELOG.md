@@ -17,6 +17,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 - Source viewer: read any code file at the analysed commit, with the lines that use other modules marked. Symbols and dependencies open it at their line.
 - Links that restore the selected file, the lens and the open code, with a button to copy them.
 - 2D map of the same city, for the keyboard, small devices and browsers without WebGL (ADR 0012), and a lens for lines of code.
+- Moving cars and people: dependencies between folders, and functions and classes. They can be switched off.
 - `pnpm analyze <url>` to analyse a public GitHub repository into a local snapshot.
 - First 3D city (`pnpm dev`): buildings, districts, camera, search, selection, dependency lines, a file inspector, and lenses for language, complexity and connections.
 - Buildings look like houses, blocks and towers according to their lines of code, and their lit windows show how many files use them.
@@ -26,6 +27,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 
 ### Changed
 
+- The city has a cyberpunk look at dusk, with neon in the colour of the lens and textured walls, roofs and streets (ADR 0013).
 - The 3D code is downloaded only when it is used.
 - The city made by `pnpm analyze` is now at `/local`.
 - Files are parsed in a separate process that cannot write files, start programs or see settings (ADR 0010).
@@ -35,4 +37,5 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 
 ### Fixed
 
+- The project now uses pnpm 12.10.0, which fixes a critical vulnerability in the package manager (GHSA-jg5c-8mvg-5wph).
 - The licence check looked only at the workspace root, which has no production packages. It now covers every package and fails when it finds none.

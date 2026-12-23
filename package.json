@@ -5,7 +5,7 @@
   "description": "Turns Git repositories into explorable 3D worlds backed by traceable static analysis.",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=24"
   },

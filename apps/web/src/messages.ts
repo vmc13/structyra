@@ -1,5 +1,12 @@
 import type { ErrorCode } from '@structyra/contracts';
-import { BLOCK_MAX_LINES, HOUSE_MAX_LINES } from '@structyra/city-engine';
+import {
+  BLOCK_MAX_LINES,
+  DEPENDENCIES_PER_CAR,
+  HOUSE_MAX_LINES,
+  MAX_CARS,
+  MAX_PEOPLE,
+  SYMBOLS_PER_PERSON,
+} from '@structyra/city-engine';
 
 /** Every string shown to people, in one place so it can be translated later. */
 const number = new Intl.NumberFormat('en');
@@ -110,6 +117,9 @@ export const messages = {
       'Each tree is a file that is not code, such as documentation, images or settings.',
       'Streets separate folders. They are wider near the repository root.',
       LINES_RULE,
+      `Each car stands for up to ${number.format(DEPENDENCIES_PER_CAR)} located dependencies between the files its street goes around and the rest of the repository, up to ${number.format(MAX_CARS)} cars.`,
+      `Each person stands for up to ${number.format(SYMBOLS_PER_PERSON)} functions and classes in the files directly in that folder, up to ${number.format(MAX_PEOPLE)} people.`,
+      'Neon and roofs have the colour of the lens. Street lamps, textures, and the colours of cars, clothes and windows have no meaning.',
       'Hills and sky are only scenery.',
     ],
     map: [
@@ -120,6 +130,7 @@ export const messages = {
       LINES_RULE,
     ],
   },
+  movingTraffic: 'Moving cars and people',
   encodingTitle: { city: 'How to read the city', map: 'How to read the map' },
   linesOfCode: 'Lines of code',
   complexity: 'Complexity',

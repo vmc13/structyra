@@ -3,7 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { Color } from 'three';
 import { useView } from '../store.js';
 
-export const DIMMED = new Color('#1d292b');
+export const DIMMED = new Color('#14172b');
 export const HOVERED = new Color('#ffffff');
 export const SELECTED = '#e8b04a';
 

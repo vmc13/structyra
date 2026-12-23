@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 **Current phase: 01 Repository Intelligence, in progress, with a first version of the Phase 02 city built early. Phase 00 is complete and its CI passed on GitHub.**
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-22
 - `@structyra/database`: one PostgreSQL table for analyses, migrations applied on start, and the job queue.
 - `apps/worker`: takes analyses from the queue and parses files in a restricted process (ADR 0010). It also holds the `pnpm analyze <url>` command.
 - `apps/api`: request an analysis, follow its status live, and download the snapshot. Requests are limited per client address.
-- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, streets, trees and surrounding scenery, camera, search, selection, dependency lines, inspector, five lenses, dependency cycles, a source viewer that marks the lines of each dependency, and links that restore the selection, lens and open code. The same city can be seen as a 2D map (ADR 0012), which works with the keyboard and without WebGL.
+- `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, neon, streets with moving cars and people that stand for dependencies and symbols, trees and surrounding scenery at dusk (ADR 0013), camera, search, selection, dependency lines, inspector, five lenses, dependency cycles, a source viewer that marks the lines of each dependency, and links that restore the selection, lens and open code. The same city can be seen as a 2D map (ADR 0012), which works with the keyboard and without WebGL.
 
 Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment images.
 
@@ -24,7 +24,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 
 - Positioning around evidence, simulation and stable places.
 - PostgreSQL as the queue backend, without Redis in the MVP (ADR 0004).
-- "Night survey" visual direction and street layout preference (ADR 0006).
+- "Night survey" visual direction, replaced on 2026-12-23 by a cyberpunk dusk (ADR 0013), and street layout preference (ADR 0006).
 - The owner searched for the Structyra name and found it apparently free.
 - First city before the rest of Phase 01, so that it can be seen running early.
 - Buildings that look like buildings, and scenery around the city.
@@ -35,6 +35,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 - 6,395 verified relative dependencies in zod, zustand, excalidraw and vite matched an independent check, with no difference. This is not the manual sample the PRD asks for.
 - Python, including download: Flask 3.1 s (108 code files), Poetry 10.4 s (481), Django 15.0 s (3,471), with other analyses running at the same time. Every import statement and 49,690 symbols matched CPython's own parser (ADR 0008). The targets of absolute imports were not checked independently.
 - Drawing one frame of a synthetic city of 10,000 buildings and 4,265 trees on Intel UHD integrated graphics, waiting for the GPU, with streets, windows and scenery: median 19 ms and worst 23.5 ms at 2400x1350 with the page visible. Another run at 1920x1080 with the page hidden and the graphics card shared gave about 30 ms. Real frame rate was not measured, nor any discrete GPU.
+- One frame of a synthetic city of 10,000 buildings, 4,000 trees, 1,236 streets and 7,056 cars after ADR 0013, on Intel UHD at 1920x1080 with the page visible: median about 19 ms, of which under 3 ms for the traffic. No people were in this test.
 - Painting the 2D map of a synthetic city of 10,000 buildings in 11,236 streets at 1920x1080, on the processor alone: about 34 ms for the whole city and 17 ms zoomed in, without lines. Real frame rate was not measured, because the browser window was hidden.
 
 ## Next
@@ -59,7 +60,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 
 ## Environment notes
 
-- Developed on Windows 11, Node 24.22.1, pnpm 12.9.1, Git 2.55.0, Docker 29.8.0.
+- Developed on Windows 11, Node 24.22.1, pnpm 12.10.0, Git 2.55.0, Docker 29.8.0.
 - GitHub CLI is not installed. It is only needed to manage GitHub from the terminal.
 
 ## Unverified assumptions

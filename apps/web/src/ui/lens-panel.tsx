@@ -8,6 +8,8 @@ const STORAGE_KEY = 'structyra.lens-panel';
 export function LensPanel({ children }: { children: ReactNode }) {
   const lens = useView((view) => view.lens);
   const mode = useView((view) => view.mode);
+  const isMoving = useView((view) => view.isMoving);
+  const setMoving = useView((view) => view.setMoving);
   const setLens = useView((view) => view.setLens);
   const showWholeCity = useView((view) => view.showWholeCity);
   const [isOpen, setIsOpen] = useState(() => localStorage.getItem(STORAGE_KEY) !== 'closed');
@@ -70,6 +72,19 @@ export function LensPanel({ children }: { children: ReactNode }) {
           </details>
           {children}
         </div>
+        {mode === 'city' && (
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="accent-signal"
+              checked={isMoving}
+              onChange={({ currentTarget }) => {
+                setMoving(currentTarget.checked);
+              }}
+            />
+            {messages.movingTraffic}
+          </label>
+        )}
         <button
           type="button"
           className="rounded-xs border border-line px-2 py-1.5 hover:bg-line"

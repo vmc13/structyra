@@ -38,11 +38,14 @@ varying vec2 vWorld;
  */
 const fragment = (hasMarkings: boolean): string => /* glsl */ `
 #include <color_fragment>
+vec3 lampLight = vec3(0.0);
 vec2 beyond = abs(vFromBlock) - vRoad.xy;
 float away = length(max(beyond, 0.0));
 float street = vRoad.z;
 if (away > street * ${hasMarkings ? '0.5' : '1.0'}) discard;
-vec3 asphalt = vec3(0.012, 0.018, 0.021);
+vec3 asphalt = vec3(0.022, 0.025, 0.045);
+float detail = 1.0 - smoothstep(0.05, 0.3, fwidth(away));
+asphalt *= 1.0 + detail * (fract(sin(dot(floor(vWorld * 14.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.5;
 ${
   hasMarkings
     ? /* glsl */ `
@@ -50,11 +53,21 @@ float blur = max(fwidth(away), 1e-4);
 float pavement = 1.0 - smoothstep(street * 0.16 - blur, street * 0.16 + blur, away);
 float isSide = beyond.x > 0.0 && beyond.y > 0.0 ? 0.0 : 1.0;
 float along = beyond.x > 0.0 ? vWorld.y : vWorld.x;
+// Paving stones, and a street lamp every few steps with its light on the ground.
+vec2 stone = abs(fract(vWorld * 3.0) - 0.5);
+float gap = smoothstep(0.42, 0.5, max(stone.x, stone.y)) * detail;
+float spacing = 3.2;
+vec2 fromLamp = vec2((fract(along / spacing) - 0.5) * spacing, away - street * 0.16);
+// From afar the lamps merge into an even light.
+float isNear = 1.0 - smoothstep(0.12, 0.5, fwidth(along));
+float pool = exp(-fromLamp.x * fromLamp.x * 1.6);
+float lamp = isSide * mix(0.42, pool, isNear) * exp(-fromLamp.y * fromLamp.y * 2.2 / max(street * 0.5, 0.45));
 float dash = step(0.5, fract(along / 2.4));
 float line = smoothstep(street * 0.5 - 0.07 - blur, street * 0.5 - 0.07 + blur, away);
 // Narrow streets have no centre line. Lines thinner than a pixel fade out.
 line *= dash * isSide * step(1.4, street) * (1.0 - smoothstep(0.1, 0.35, blur));
-diffuseColor.rgb = mix(mix(asphalt, vec3(0.15, 0.18, 0.18), pavement), vec3(0.5, 0.48, 0.4), line);
+diffuseColor.rgb = mix(mix(asphalt, vec3(0.13, 0.14, 0.22) * (1.0 - 0.45 * gap), pavement), vec3(0.45, 0.42, 0.5), line);
+lampLight = lamp * vec3(1.0, 0.45, 0.16) * mix(0.12, 0.26, pavement);
 `
     : 'diffuseColor.rgb = asphalt;'
 }
@@ -94,7 +107,11 @@ function createRoadMaterial(hasMarkings: boolean): MeshLambertMaterial {
       .replace('#include <begin_vertex>', vertex(hasMarkings));
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT_DECLARATIONS}`)
-      .replace('#include <color_fragment>', fragment(hasMarkings));
+      .replace('#include <color_fragment>', fragment(hasMarkings))
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampLight;',
+      );
   };
   return material;
 }

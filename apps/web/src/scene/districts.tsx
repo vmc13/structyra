@@ -3,8 +3,8 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, Matrix4, type InstancedMesh } from 'three';
 import { DRAW_ORDER } from './draw-order.js';
 
-const PLATE_LOW = new Color('#1e302b');
-const PLATE_HIGH = new Color('#4b6a5c');
+const PLATE_LOW = new Color('#272b40');
+const PLATE_HIGH = new Color('#50557a');
 const PLATE_THICKNESS = 0.35;
 
 interface Slab {
