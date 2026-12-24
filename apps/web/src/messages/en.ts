@@ -127,6 +127,10 @@ export const en = {
   tagline: 'Your code is a world. Explore it.',
   importIntroduction:
     'Paste the address of a public GitHub repository to see it as a city. Its code is read, never run.',
+  showcaseIntroduction:
+    'These public GitHub repositories are ready to explore as cities, with missions to play in each one.',
+  showcaseOwn: 'To see your own repository, run Structyra on your computer.',
+  showcaseHow: 'See how',
   repositoryAddress: 'Repository address',
   examples: 'Or try',
   repositoryRef: 'Branch, tag or commit (optional)',

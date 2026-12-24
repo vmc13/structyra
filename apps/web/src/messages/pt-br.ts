@@ -25,6 +25,10 @@ export const ptBR: Messages = {
   tagline: 'Seu código é um mundo. Explore.',
   importIntroduction:
     'Cole o endereço de um repositório público do GitHub para vê-lo como uma cidade. O código é lido, nunca executado.',
+  showcaseIntroduction:
+    'Estes repositórios públicos do GitHub estão prontos para explorar como cidades, com missões para jogar em cada um.',
+  showcaseOwn: 'Para ver o seu repositório, rode o Structyra no seu computador.',
+  showcaseHow: 'Veja como',
   repositoryAddress: 'Endereço do repositório',
   examples: 'Ou experimente',
   repositoryRef: 'Branch, tag ou commit (opcional)',

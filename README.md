@@ -4,7 +4,7 @@
 
 Structyra turns Git repositories into explorable 3D worlds where every building and line is traceable to a fact in the code.
 
-> **Status: early preview.** You can analyse a public TypeScript, JavaScript or Python repository and explore it as a 3D city, running everything on your own computer. There is no hosted version yet. See [STATUS](docs/development/STATUS.md) for exactly what exists.
+> **Status: early preview.** You can analyse a public TypeScript, JavaScript or Python repository and explore it as a 3D city, running everything on your own computer. A public site can show a few cities analysed in advance, but only your own copy can import repositories. See [STATUS](docs/development/STATUS.md) for exactly what exists.
 
 ## Try it
 
@@ -41,6 +41,10 @@ pnpm test:integration # with DATABASE_URL set, for example to the address in dev
 ```
 
 Other checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm check:boundaries`, `pnpm check:licenses`.
+
+## Public site
+
+`wrangler.jsonc` publishes a static showcase to Cloudflare with `npx wrangler deploy`. It runs `pnpm build:site`, which needs no server or database. See [ADR 0015](docs/adr/0015-static-showcase.md).
 
 ## Documentation
 

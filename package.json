@@ -13,6 +13,7 @@
     "dev": "docker compose up --detach --wait && turbo run dev",
     "analyze": "turbo run build --filter=@structyra/worker --output-logs=errors-only && node apps/worker/dist/cli.js",
     "build": "turbo run build",
+    "build:site": "turbo run build --filter=@structyra/web && pnpm --filter @structyra/web exec vite build --mode showcase",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",

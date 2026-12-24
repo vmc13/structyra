@@ -38,6 +38,7 @@ jobs:
       - run: pnpm test
       - run: pnpm check:licenses
       - run: pnpm audit --audit-level high
+      - run: pnpm build:site
 
   integration:
     runs-on: ubuntu-latest

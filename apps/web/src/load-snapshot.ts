@@ -6,9 +6,9 @@ export type LoadResult =
   | { readonly status: 'missing' }
   | { readonly status: 'invalid' };
 
-/** Opens the snapshot written by `pnpm analyze`. */
-export async function loadSnapshot(): Promise<LoadResult> {
-  const response = await fetch('/local/snapshot.json');
+/** Opens a snapshot file, by default the one written by `pnpm analyze`. */
+export async function loadSnapshot(address = '/local/snapshot.json'): Promise<LoadResult> {
+  const response = await fetch(address);
   // The development server answers unknown paths with the page itself.
   const isJson = response.headers.get('content-type')?.includes('json') ?? false;
   if (!response.ok || !isJson) return { status: 'missing' };

@@ -1,11 +1,13 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { CITIES, snapshotOf } from './cities.js';
 import { language } from './language.js';
 import { loadSnapshot } from './load-snapshot.js';
 import { messages } from './messages.js';
 import { AnalysisPage } from './pages/analysis-page.js';
 import { ImportPage } from './pages/import-page.js';
 import { LocalPage } from './pages/local-page.js';
+import { ShowcasePage } from './pages/showcase-page.js';
 import './styles.css';
 
 const root = document.getElementById('root');
@@ -13,10 +15,15 @@ if (root === null) throw new Error('Missing #root');
 
 document.documentElement.lang = language;
 
-// Three pages and full page loads between them do not need a router.
+// Few pages and full page loads between them do not need a router.
 const analysisId = /^\/a\/([\da-f-]{36})$/.exec(location.pathname)?.[1];
+const city = CITIES.find(({ id }) => location.pathname === `/city/${id}`);
 const page =
-  analysisId !== undefined ? (
+  city !== undefined ? (
+    <LocalPage loading={loadSnapshot(snapshotOf(city.id))} isShared />
+  ) : import.meta.env.MODE === 'showcase' ? (
+    <ShowcasePage />
+  ) : analysisId !== undefined ? (
     <AnalysisPage id={analysisId} />
   ) : location.pathname === '/local' ? (
     <LocalPage loading={loadSnapshot()} />
