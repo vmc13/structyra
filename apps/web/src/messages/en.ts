@@ -1,4 +1,5 @@
 import type { ErrorCode } from '@structyra/contracts';
+import type { ProblemCode } from '../browser-analysis/index.js';
 import {
   BLOCK_MAX_LINES,
   DEPENDENCIES_PER_CAR,
@@ -12,7 +13,7 @@ const number = new Intl.NumberFormat('en');
 const plural = (count: number, one: string, many = `${one}s`): string =>
   `${number.format(count)} ${count === 1 ? one : many}`;
 
-const errors: Readonly<Record<ErrorCode | 'unreachable', string>> = {
+const errors: Readonly<Record<ErrorCode | ProblemCode | 'unreachable', string>> = {
   'invalid-url':
     'This is not the address of a GitHub repository. It should look like https://github.com/owner/name.',
   'invalid-request': 'Something is missing in this request. Check the address and try again.',
@@ -24,6 +25,11 @@ const errors: Readonly<Record<ErrorCode | 'unreachable', string>> = {
   'too-large': 'This repository is too large. The limit is 500 MB for one commit.',
   'too-many-files':
     'This repository has too many files. The limit is 100,000 files, with up to 20,000 of code.',
+  'too-large-for-browser':
+    'This repository is too large to analyse in the browser. The limit is 3,000 code files or 40 MB of code.',
+  'github-limit':
+    'GitHub limits how much each connection can read in an hour, and yours reached it. Wait a while, or open one of the ready cities.',
+  'github-unreachable': 'GitHub did not answer as expected. Check your connection and try again.',
   timeout: 'This took longer than allowed, so it was stopped. A smaller repository should work.',
   cancelled: 'The analysis was interrupted. Try again.',
   'git-failed': 'GitHub did not answer as expected. Wait a moment and try again.',
@@ -127,10 +133,9 @@ export const en = {
   tagline: 'Your code is a world. Explore it.',
   importIntroduction:
     'Paste the address of a public GitHub repository to see it as a city. Its code is read, never run.',
-  showcaseIntroduction:
-    'These public GitHub repositories are ready to explore as cities, with missions to play in each one.',
-  showcaseOwn: 'To see your own repository, run Structyra on your computer.',
-  showcaseHow: 'See how',
+  readyCities: 'Or explore a city that is ready:',
+  readFiles: (done: number, total: number) =>
+    `${number.format(done)} of ${number.format(total)} files`,
   repositoryAddress: 'Repository address',
   examples: 'Or try',
   repositoryRef: 'Branch, tag or commit (optional)',
@@ -300,6 +305,8 @@ export const en = {
   codeSearch: {} as Readonly<Record<string, string>>,
   repositoryRoot: ROOT,
   parseErrors: 'The parser had to skip part of this file, so some details may be missing.',
+  showDetails: 'Details',
+  hideDetails: 'Hide details',
   notCode: 'This file is not code, so it was not analysed.',
   languageNotParsed: (language: string) =>
     `Structyra does not parse ${language} yet. Only its lines are counted.`,

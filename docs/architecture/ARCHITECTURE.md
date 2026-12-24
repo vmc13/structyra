@@ -43,6 +43,8 @@ Shared tool configuration lives at the repository root. UI components live in `a
 
 `pnpm analyze` runs steps 3 and 4 without the database and writes the snapshot to `apps/web/public/local/`, which Git ignores. The web app shows it at `/local`.
 
+The public site has no server. There, a Web Worker reads the commit from GitHub and runs the same analyzer in the browser ([ADR 0016](../adr/0016-analysis-in-the-browser.md)).
+
 ## Core contract
 
 ```ts

@@ -5,6 +5,7 @@ import { Explorer } from '../explorer.js';
 import { messages } from '../messages.js';
 import { createWorld, type World } from '../world.js';
 import { Screen } from './screen.js';
+import { Steps } from './steps.js';
 
 const STEPS = ['queued', 'fetching', 'analysing', 'ready'] as const;
 
@@ -58,7 +59,6 @@ export function AnalysisPage({ id }: { id: string }) {
   };
 
   if (world !== undefined) return <Explorer world={world} isShared />;
-  const current = STEPS.findIndex((step) => step === analysis?.status);
   return (
     <Screen>
       {analysis && (
@@ -70,21 +70,7 @@ export function AnalysisPage({ id }: { id: string }) {
         </div>
       )}
       {problem === undefined ? (
-        <ol aria-live="polite" className="grid gap-2 text-base">
-          {STEPS.map((step, index) => (
-            <li
-              key={step}
-              aria-current={index === current ? 'step' : undefined}
-              className="flex items-center gap-3 text-muted aria-[current=step]:text-text"
-            >
-              <span
-                aria-hidden
-                className={`size-2.5 ${index < current ? 'bg-flow' : index === current ? 'bg-signal motion-safe:animate-pulse' : 'border border-muted'}`}
-              />
-              {messages.steps[step]}
-            </li>
-          ))}
-        </ol>
+        <Steps steps={STEPS} current={analysis?.status} />
       ) : (
         <div className="grid justify-items-start gap-3">
           <p role="alert" className="text-base">

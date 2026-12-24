@@ -17,7 +17,7 @@ export function LensPanel({ children }: { children: ReactNode }) {
       storageKey="structyra.lens-panel"
       title={messages.lens}
       closedNote={messages.lenses[lens].toLowerCase()}
-      className="bottom-4 left-4 open:w-60"
+      className="bottom-4 left-4 open:w-60 max-sm:top-14 max-sm:bottom-auto max-sm:left-2 max-sm:open:z-10"
     >
       <div className="flex flex-col gap-3 px-3 pb-3">
         <fieldset className="max-sm:flex max-sm:flex-wrap">

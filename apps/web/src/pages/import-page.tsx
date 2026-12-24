@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ApiFailure, requestAnalysis } from '../api.js';
 import { messages } from '../messages.js';
 import { Screen } from './screen.js';
@@ -7,11 +7,20 @@ const EXAMPLES = ['colinhacks/zod', 'pallets/flask'];
 const FIELD =
   'w-full rounded-xs border border-line bg-surface px-3 py-2 placeholder:text-muted/70 aria-invalid:border-alert';
 
+/** Asks the server for an analysis and returns the address of its page. */
+const requestCity = async (url: string, ref?: string): Promise<string> =>
+  `/a/${(await requestAnalysis(url, ref)).id}`;
+
 export function ImportPage({
+  request = requestCity,
   open = (path) => {
     location.assign(path);
   },
+  children,
 }: {
+  /** Finds the page that will show the city. */
+  request?: (url: string, ref?: string) => Promise<string>;
+  children?: ReactNode;
   open?: (path: string) => void;
 }) {
   const [url, setUrl] = useState('');
@@ -23,8 +32,7 @@ export function ImportPage({
     setIsSending(true);
     setProblem(undefined);
     try {
-      const { id } = await requestAnalysis(url.trim(), ref.trim() || undefined);
-      open(`/a/${id}`);
+      open(await request(url.trim(), ref.trim() || undefined));
     } catch (error) {
       setProblem(messages.errors[error instanceof ApiFailure ? error.code : 'internal']);
       setIsSending(false);
@@ -47,7 +55,8 @@ export function ImportPage({
         <label className="grid gap-1">
           {messages.repositoryAddress}
           <input
-            autoFocus
+            // On the public site the keyboard of a phone would cover the ready cities.
+            autoFocus={children === undefined}
             required
             maxLength={300}
             className={FIELD}
@@ -62,21 +71,23 @@ export function ImportPage({
             }}
           />
         </label>
-        <p className="text-muted">
-          {messages.examples}{' '}
-          {EXAMPLES.map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="mr-3 text-flow hover:underline"
-              onClick={() => {
-                setUrl(`https://github.com/${name}`);
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </p>
+        {children === undefined && (
+          <p className="text-muted">
+            {messages.examples}{' '}
+            {EXAMPLES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="mr-3 text-flow hover:underline"
+                onClick={() => {
+                  setUrl(`https://github.com/${name}`);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </p>
+        )}
         <label className="grid gap-1">
           {messages.repositoryRef}
           <input
@@ -102,6 +113,7 @@ export function ImportPage({
           {isSending ? messages.lookingUp : messages.buildCity}
         </button>
       </form>
+      {children}
     </Screen>
   );
 }

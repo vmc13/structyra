@@ -21,6 +21,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). This project wi
 - A legend with drawings that says what buildings, streets, trees, cars and everything else stand for, in 3D and on the map.
 - The interface is in English and Brazilian Portuguese. It starts in the language of the browser, and a button changes it.
 - Detective mode: up to five missions about each repository, with hints, stars, the proof in the code, an optional fog and progress saved in the browser (ADR 0014).
+- The public site analyses any public GitHub repository of a moderate size in the browser (ADR 0016).
+- A layout for phones, with the mission and the selected file at the bottom and the city in view.
 - A static public site with cities analysed in advance, ready for Cloudflare (ADR 0015).
 - `pnpm analyze <url>` to analyse a public GitHub repository into a local snapshot.
 - First 3D city (`pnpm dev`): buildings, districts, camera, search, selection, dependency lines, a file inspector, and lenses for language, complexity and connections.

@@ -31,7 +31,7 @@ export function CollapsiblePanel({
         setIsOpen(currentTarget.open);
         localStorage.setItem(storageKey, currentTarget.open ? 'open' : 'closed');
       }}
-      className={`absolute max-h-[calc(100%-6rem)] overflow-y-auto rounded-xs bg-surface/95 max-sm:open:right-4 max-sm:open:w-auto ${className}`}
+      className={`absolute max-h-[calc(100%-6rem)] overflow-y-auto rounded-xs bg-surface/95 max-sm:max-h-[60dvh] max-sm:open:right-2 max-sm:open:w-auto ${className}`}
     >
       <summary className="cursor-pointer px-3 py-2">
         <span className="text-muted">{title}</span> {!isOpen && closedNote}

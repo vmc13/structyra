@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./github-url": {
+      "types": "./dist/github-url.d.ts",
+      "default": "./dist/github-url.js"
     }
   },
   "scripts": {

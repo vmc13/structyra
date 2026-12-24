@@ -35,7 +35,8 @@ export default {
     {
       name: 'web-stays-out-of-the-analysis',
       severity: 'error',
-      from: { path: '^apps/web/' },
+      // The public site has no server, so one folder analyses in the browser (ADR 0016).
+      from: { path: '^apps/web/', pathNot: '^apps/web/src/browser-analysis/' },
       to: { path: '^(packages/(git-integration|analyzer|database)|apps/(worker|api))/' },
     },
     {

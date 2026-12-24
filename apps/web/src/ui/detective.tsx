@@ -96,11 +96,11 @@ function explanationOf(mission: Mission, found: readonly RepositoryPath[], world
 function Clues({ mission, found }: { mission: Mission; found: readonly RepositoryPath[] }) {
   const hasOrigin = mission.kind === 'impact' || mission.kind === 'bridge';
   return (
-    <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
+    <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 empty:hidden max-sm:grid-cols-[auto_1fr_auto_1fr]">
       {hasOrigin && (
         <>
           <dt className="text-xs text-muted">{text.origin[mission.kind]}</dt>
-          <dd className="min-w-0">
+          <dd className={`min-w-0 ${mission.kind === 'impact' ? 'max-sm:col-span-3' : ''}`}>
             <FileLink path={mission.origin} />
           </dd>
         </>
@@ -115,8 +115,10 @@ function Clues({ mission, found }: { mission: Mission; found: readonly Repositor
       )}
       {found.length > 0 && mission.needed > 1 && (
         <>
-          <dt className="text-xs text-muted">{text.foundOf(found.length, mission.needed)}</dt>
-          <dd className="grid max-h-32 min-w-0 gap-1 overflow-y-auto">
+          <dt className="col-start-1 text-xs text-muted">
+            {text.foundOf(found.length, mission.needed)}
+          </dt>
+          <dd className="col-start-2 -col-end-1 grid max-h-32 min-w-0 max-sm:max-h-16 gap-1 overflow-y-auto">
             {found.map((path) => (
               <FileLink key={path} path={path} />
             ))}
@@ -204,7 +206,7 @@ function OpenMission({
 
   return (
     <>
-      <p className="text-base leading-snug">{questionOf(mission, world)}</p>
+      <p className="text-base leading-snug max-sm:text-sm">{questionOf(mission, world)}</p>
       <Clues mission={mission} found={found} />
       {hints > 0 && (
         <ul className="grid gap-1 border-l-2 border-signal pl-2 text-muted">
@@ -219,7 +221,7 @@ function OpenMission({
       </p>
       <button
         type="button"
-        className={`${PRIMARY} truncate`}
+        className={`${PRIMARY} truncate max-sm:sticky max-sm:-bottom-1`}
         disabled={pick === undefined || isKnown || isInQuestion || isWrong}
         onClick={() => {
           if (pick === undefined) return;
@@ -276,7 +278,7 @@ function ClosedMission({
       <Evidence world={world} detective={detective} mission={mission} found={progress.found} />
       <button
         type="button"
-        className={PRIMARY}
+        className={`${PRIMARY} max-sm:sticky max-sm:-bottom-1`}
         onClick={() => {
           change({ current: current + 1 });
         }}
@@ -314,6 +316,25 @@ function Result({ world }: { world: World }) {
   );
 }
 
+/** On a phone this is with the other settings, because the missions need the room. */
+export function FogToggle() {
+  const hasFog = useGame((state) => state.game.hasFog);
+  const { change } = useGame.getState();
+  return (
+    <label className="flex cursor-pointer items-center gap-2">
+      <input
+        type="checkbox"
+        className="accent-signal"
+        checked={hasFog}
+        onChange={({ currentTarget }) => {
+          change({ hasFog: currentTarget.checked });
+        }}
+      />
+      {text.fog}
+    </label>
+  );
+}
+
 /** Missions about this repository. Every answer comes from the analysis and can be checked. */
 export function Detective({ world }: { world: World }) {
   const game = useGame((state) => state.game);
@@ -324,7 +345,7 @@ export function Detective({ world }: { world: World }) {
     [world],
   );
   const count = detective.missions.length;
-  const { isPlaying, current, missions, hasFog } = game;
+  const { isPlaying, current, missions } = game;
 
   useEffect(() => {
     load(world);
@@ -356,7 +377,7 @@ export function Detective({ world }: { world: World }) {
   return (
     <section
       aria-label={text.title}
-      className="grid max-h-[calc(100vh-7rem)] w-96 max-w-full gap-2.5 overflow-y-auto rounded-xs bg-surface/95 p-3 max-sm:max-h-[36vh] max-sm:w-full"
+      className="grid max-h-[calc(100vh-7rem)] auto-rows-max w-96 max-w-full gap-2.5 overflow-y-auto rounded-xs bg-surface/95 p-3 max-sm:max-h-[36dvh] max-sm:w-full max-sm:gap-1.5"
     >
       <header className="flex items-center justify-between gap-3">
         <h2 className="text-muted">{mission ? text.missionOf(current + 1, count) : text.title}</h2>
@@ -381,17 +402,9 @@ export function Detective({ world }: { world: World }) {
       ) : (
         <Result world={world} />
       )}
-      <label className="flex cursor-pointer items-center gap-2 border-t border-line pt-2 text-xs text-muted">
-        <input
-          type="checkbox"
-          className="accent-signal"
-          checked={hasFog}
-          onChange={({ currentTarget }) => {
-            change({ hasFog: currentTarget.checked });
-          }}
-        />
-        {text.fog}
-      </label>
+      <div className="border-t border-line pt-2 text-xs text-muted max-sm:hidden">
+        <FogToggle />
+      </div>
     </section>
   );
 }

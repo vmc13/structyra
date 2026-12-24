@@ -89,7 +89,7 @@ export function Legend() {
       storageKey={hasSelection ? 'structyra.legend-beside-file' : 'structyra.legend'}
       isOpenAtFirst={!hasSelection && window.innerWidth >= 1024}
       title={messages.legendTitle[mode]}
-      className={`bottom-4 open:w-72 max-sm:right-auto max-sm:bottom-16 max-sm:left-4 max-sm:max-h-[60%] ${hasSelection ? besideInspector : 'right-4'}`}
+      className={`bottom-4 open:w-72 max-sm:top-14 max-sm:bottom-auto max-sm:open:left-2 max-sm:open:z-10 ${hasSelection ? besideInspector : 'right-4 max-sm:right-2'}`}
     >
       <dl className="grid grid-cols-[1.5rem_1fr] gap-x-3 gap-y-2.5 px-3 pb-3 text-xs">
         {messages.legend[mode].map(({ icon, name, meaning }) => (

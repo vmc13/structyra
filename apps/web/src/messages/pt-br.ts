@@ -25,10 +25,8 @@ export const ptBR: Messages = {
   tagline: 'Seu código é um mundo. Explore.',
   importIntroduction:
     'Cole o endereço de um repositório público do GitHub para vê-lo como uma cidade. O código é lido, nunca executado.',
-  showcaseIntroduction:
-    'Estes repositórios públicos do GitHub estão prontos para explorar como cidades, com missões para jogar em cada um.',
-  showcaseOwn: 'Para ver o seu repositório, rode o Structyra no seu computador.',
-  showcaseHow: 'Veja como',
+  readyCities: 'Ou explore uma cidade pronta:',
+  readFiles: (done, total) => `${number.format(done)} de ${number.format(total)} arquivos`,
   repositoryAddress: 'Endereço do repositório',
   examples: 'Ou experimente',
   repositoryRef: 'Branch, tag ou commit (opcional)',
@@ -58,6 +56,12 @@ export const ptBR: Messages = {
     'too-large': 'Este repositório é grande demais. O limite é de 500 MB para um commit.',
     'too-many-files':
       'Este repositório tem arquivos demais. O limite é de 100.000 arquivos, sendo até 20.000 de código.',
+    'too-large-for-browser':
+      'Este repositório é grande demais para analisar no navegador. O limite é de 3.000 arquivos de código ou 40 MB de código.',
+    'github-limit':
+      'O GitHub limita quanto cada conexão pode ler por hora, e a sua chegou ao limite. Espere um pouco ou abra uma das cidades prontas.',
+    'github-unreachable':
+      'O GitHub não respondeu como esperado. Confira sua conexão e tente de novo.',
     timeout:
       'A análise passou do tempo permitido e foi interrompida. Um repositório menor deve funcionar.',
     cancelled: 'A análise foi interrompida. Tente de novo.',
@@ -296,6 +300,8 @@ export const ptBR: Messages = {
   repositoryRoot: ROOT,
   parseErrors:
     'Uma parte deste arquivo não pôde ser analisada, então alguns detalhes podem faltar.',
+  showDetails: 'Detalhes',
+  hideDetails: 'Esconder',
   notCode: 'Este arquivo não é código, por isso não foi analisado.',
   languageNotParsed: (name) => `O Structyra ainda não analisa ${name}. Só as linhas são contadas.`,
   status: {

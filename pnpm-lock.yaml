@@ -289,6 +289,9 @@ importers:
       '@react-three/fiber':
         specifier: ^9.8.2
         version: 9.8.2(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.188.0)
+      '@structyra/analyzer':
+        specifier: workspace:*
+        version: link:../../packages/analyzer
       '@structyra/city-engine':
         specifier: workspace:*
         version: link:../../packages/city-engine
@@ -301,6 +304,9 @@ importers:
       '@structyra/game-engine':
         specifier: workspace:*
         version: link:../../packages/game-engine
+      '@structyra/git-integration':
+        specifier: workspace:*
+        version: link:../../packages/git-integration
       '@structyra/graph-engine':
         specifier: workspace:*
         version: link:../../packages/graph-engine
@@ -313,6 +319,18 @@ importers:
       three:
         specifier: ^0.188.0
         version: 0.188.0
+      tree-sitter-javascript:
+        specifier: ^0.25.0
+        version: 0.25.0
+      tree-sitter-python:
+        specifier: ^0.25.0
+        version: 0.25.0
+      tree-sitter-typescript:
+        specifier: ^0.23.2
+        version: 0.23.2
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
       zustand:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.2.18)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))

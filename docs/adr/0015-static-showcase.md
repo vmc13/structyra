@@ -1,6 +1,6 @@
 # 0015. A static showcase as the first public site
 
-Status: Accepted, 2026-12-24.
+Status: Accepted, 2026-12-24. [0016](0016-analysis-in-the-browser.md) lets visitors analyse repositories.
 
 ## Context
 

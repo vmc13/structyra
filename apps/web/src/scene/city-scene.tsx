@@ -19,6 +19,9 @@ const FIELD_OF_VIEW = 40;
 const VIEW_DIRECTION = [0.42, 0.34, 0.841];
 /** Looking slightly above the city leaves room for the horizon. Relative to the distance. */
 const HORIZON_LIFT = 0.09;
+/** On a tall screen the horizon would take most of the room, so the view is from higher and nearer. */
+const TALL_VIEW_DIRECTION = [0.42, 0.45, 0.788];
+const TALL_DISTANCE = 0.82;
 
 function Camera({ world }: { world: World }) {
   const controls = useRef<ComponentRef<typeof CameraControls>>(null);
@@ -33,20 +36,26 @@ function Camera({ world }: { world: World }) {
     const camera = controls.current;
     if (camera === null) return;
     const animate = destination !== undefined && !prefersReducedMotion();
+    const narrow = Math.min(1, getSize().width / getSize().height);
+    const isTall = narrow < 0.75;
     const building = destination?.path && world.places.get(destination.path);
     if (building) {
       const { x, z, elevation, height } = building;
       const distance = Math.max(height * 1.6, 26);
-      const y = elevation + height / 2;
+      // The panels of a phone are at the bottom, so the building goes above the middle.
+      const y = elevation + height / 2 - (isTall ? distance * 0.1 : 0);
       const [offsetX, offsetY, offsetZ] = [distance * 0.55, distance * 0.75, distance * 0.85];
       void camera.setLookAt(x + offsetX, y + offsetY, z + offsetZ, x, y, z, animate);
     } else {
       // Far enough for the whole ground to fit the narrower side of the window.
       const radius = Math.hypot(width, depth) / 2;
-      const narrow = Math.min(1, getSize().width / getSize().height);
-      const distance = (radius * 0.68) / Math.sin((FIELD_OF_VIEW / 2) * (Math.PI / 180)) / narrow;
-      const [x, y, z] = VIEW_DIRECTION.map((axis) => axis * distance) as [number, number, number];
-      void camera.setLookAt(x, y, z, 0, distance * HORIZON_LIFT, 0, animate);
+      const distance =
+        ((radius * 0.68) / Math.sin((FIELD_OF_VIEW / 2) * (Math.PI / 180)) / narrow) *
+        (isTall ? TALL_DISTANCE : 1);
+      const [x, y, z] = (isTall ? TALL_VIEW_DIRECTION : VIEW_DIRECTION).map(
+        (axis) => axis * distance,
+      ) as [number, number, number];
+      void camera.setLookAt(x, y, z, 0, isTall ? 0 : distance * HORIZON_LIFT, 0, animate);
     }
   }, [destination, world, width, depth, getSize]);
 

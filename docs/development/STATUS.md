@@ -18,6 +18,8 @@ Last updated: 2026-12-24
 - `apps/worker`: takes analyses from the queue and parses files in a restricted process (ADR 0010). It also holds the `pnpm analyze <url>` command.
 - `apps/api`: request an analysis, follow its status live, and download the snapshot. Requests are limited per client address.
 - `apps/web` (`pnpm dev`): import a public repository from the browser with live progress, and explore it as a 3D city, with houses, blocks and towers, lit windows, neon, streets with moving cars and people that stand for dependencies and symbols, trees and surrounding scenery at dusk (ADR 0013), a legend with drawings of what each thing stands for, an interface in English and Brazilian Portuguese, camera, search, selection, dependency lines, inspector, five lenses, dependency cycles, a source viewer that marks the lines of each dependency, links that restore the selection, lens and open code, and a Detective mode with missions and an optional fog. The same city can be seen as a 2D map (ADR 0012), which works with the keyboard and without WebGL.
+- `/github/<owner>/<name>` on the public site: analysis in the browser with the same analyzer (ADR 0016). Its snapshots of Flask, httpx and zod were identical to those of the server.
+- Phones have their own layout: a menu at the top, and the selected file and the mission at the bottom.
 - Static showcase for Cloudflare (`pnpm build:site`, ADR 0015), with Flask, httpx and zod. Its deployment was simulated with Wrangler 4.177.0, with the same Vite build started without pnpm.
 
 Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment images.
@@ -65,7 +67,7 @@ Not built: graph of paths and impact (PRD F9), OpenAPI document, deployment imag
 ## Environment notes
 
 - Developed on Windows 11, Node 24.22.1, pnpm 12.10.0, Git 2.55.0, Docker 29.8.0.
-- Since 2026-12-24, Smart App Control blocks the unsigned `pnpm-native.exe` 12.10.0 on the development computer. The tools in `node_modules/.bin` still run.
+- Since 2026-12-24, Smart App Control sometimes blocks the unsigned `pnpm-native.exe` 12.10.0 and `turbo.exe` on the development computer. The tools in `node_modules/.bin` still run.
 - GitHub CLI is not installed. It is only needed to manage GitHub from the terminal.
 
 ## Unverified assumptions
